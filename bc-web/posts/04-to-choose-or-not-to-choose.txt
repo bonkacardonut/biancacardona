@@ -1,5 +1,6 @@
 title: to choose or not to choose
 blurb: ...that is the question
+date: 2026-11-15
 
 choice paralysis: in a sea of opportunities, focusing on one fish feels paralyzing—
 

@@ -7,6 +7,7 @@ Creates blog/index.html (the list) and blog/<slug>/index.html for every post,
 so a post lives at biancacardona.com/blog/<slug>.
 """
 import html
+from datetime import date
 import re
 from pathlib import Path
 
@@ -88,12 +89,19 @@ def load_posts():
         meta = {}
         for line in header.split("\n"):
             key, sep, value = line.partition(":")
-            if sep and key.strip().lower() in ("title", "blurb"):
+            if sep and key.strip().lower() in ("title", "blurb", "date"):
                 meta[key.strip().lower()] = value.strip()
         if "title" not in meta:
             raise SystemExit(f"{f.name}: needs a 'title:' line at the top")
         slug = re.sub(r"^\d+[-_ ]*", "", f.stem).strip().lower().replace(" ", "-")
-        posts.append({"title": meta["title"], "blurb": meta.get("blurb", ""), "slug": slug, "body": body})
+        pretty = ""
+        if meta.get("date"):
+            try:
+                d = date.fromisoformat(meta["date"])
+            except ValueError:
+                raise SystemExit(f"{f.name}: date should look like 2026-11-15")
+            pretty = f"{d:%m/%d/%Y}"
+        posts.append({"title": meta["title"], "blurb": meta.get("blurb", ""), "date": pretty, "slug": slug, "body": body})
     return posts
 
 
@@ -102,7 +110,10 @@ def main():
     BLOG.mkdir(exist_ok=True)
 
     items = "\n".join(
-        f'      <li><a href="{p["slug"]}/">{inline(p["title"])}</a></li>' for p in posts
+        "      <li>"
+        + (f'<span class="post-date">{p["date"]}</span>' if p["date"] else "")
+        + f'<a href="{p["slug"]}/">{inline(p["title"])}</a></li>'
+        for p in posts
     )
     index_main = f"""  <main class="blog">
     <h1>blog</h1>
@@ -115,7 +126,14 @@ def main():
     for p in posts:
         d = BLOG / p["slug"]
         d.mkdir(exist_ok=True)
-        blurb = f'\n      <p class="blurb">{inline(p["blurb"])}</p>' if p["blurb"] else ""
+        date_html = f'<span class="post-date">{p["date"]}</span>' if p["date"] else ""
+        if p["blurb"]:
+            sep = ' <span class="dot">·</span> ' if date_html else ""
+            blurb = f'\n      <p class="blurb">{inline(p["blurb"])}{sep}{date_html}</p>'
+        elif date_html:
+            blurb = f'\n      <p class="blurb">{date_html}</p>'
+        else:
+            blurb = ""
         post_main = f"""  <main class="post">
     <article>
       <h1>{inline(p["title"])}</h1>{blurb}

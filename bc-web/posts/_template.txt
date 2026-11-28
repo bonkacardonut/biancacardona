@@ -1,5 +1,6 @@
 title: my new post title
 blurb: a short intro that shows under the title (optional, delete this line if you don't want one)
+date: 2026-01-31
 
 Copy this file, rename it like 04-my-new-post.txt, and replace this text.
 (Files starting with _ are skipped, so this template never shows up on the site.)
@@ -11,6 +12,7 @@ How text works:
 - A blank line starts a new paragraph.
 - A single line break stays a line break (good for poems).
 - Wrap words in *stars* for italics.
+- The date line is the day you post it, written year-month-day. Delete it for no date.
 - Lines starting with "> " become a quote. A quote line starting with "> ~ " is the attribution.
 
 Then run:  python3 build.py

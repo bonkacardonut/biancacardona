@@ -151,7 +151,7 @@ p { margin: 0; }
 .post blockquote, .post .back { color: var(--rose); }
 .post p { line-height: 1.3; }
 .post p + p { margin-top: 1em; }
-.post blockquote { margin: 0 0 1.5em; padding-left: 20px; border-left: 2px solid var(--card-border); font-style: italic; }
+.post blockquote { margin: 0 0 1.5em; padding-left: 20px; border-left: 2px solid var(--card-border); }
 .post blockquote cite { display: block; margin-top: 6px; font-style: normal; }
 .post .back { display: inline-block; margin-top: 48px; color: var(--rose); font-size: 18px; }
 
@@ -219,3 +219,19 @@ html.heart-cursor :is(a, button, label, summary, [role="button"], select) {
 }
 
 .nowrap { white-space: nowrap; }
+
+/* ---------- post dates ---------- */
+.post-date {
+  color: var(--rose);
+  white-space: nowrap;
+  font-size: 0.8em;
+  font-family: "Iosevka Charon", "Iosevka", "Iosevka Term", ui-monospace, "SF Mono", Menlo, monospace;
+}
+/* blog list: dates in a column on the left, titles lined up after them */
+.post-list li { display: grid; grid-template-columns: auto 1fr; column-gap: 1.2em; align-items: baseline; }
+.post-list li + li { margin-top: 6px; }
+@media (max-width: 600px) {
+  .post-list li { grid-template-columns: 1fr; }
+  .post-list li + li { margin-top: 14px; }
+}
+.post .blurb .dot { margin: 0 0.15em; }

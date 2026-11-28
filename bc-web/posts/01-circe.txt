@@ -1,4 +1,5 @@
 title: circe: herbs, empowerment, and ancient greece
+date: 2026-03-13
 blurb: Inspired by Madeline Miller’s novel, *Circe*
 
 she quells the herbs that tremble
