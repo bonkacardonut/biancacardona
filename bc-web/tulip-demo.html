@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bianca cardona</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* preview only. The canvas is wider than the drawing (it has room on each
+       side for parts that swing out) but lines up with it exactly. */
+    canvas.tulip3d {
+      position: absolute;
+      left: calc(862.4px - 324.9px * 37.83 / 361);
+      top: 138.3px;
+      width: calc(324.9px * 436.66 / 361);
+      aspect-ratio: 436.66 / 735;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    canvas.tulip3d:active { cursor: grabbing; }
+    canvas.tulip3d:focus-visible { outline: 2px dashed var(--rose); outline-offset: 6px; }
+    @media (max-width: 1100px) {
+      canvas.tulip3d { position: static; display: block; width: calc(min(260px, 65vw) * 436.66 / 361); margin: 0 auto 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <span class="logo">B.C.</span>
+    <nav class="nav-links">
+      <a href="index.html" aria-current="page">about</a>
+      <a href="projects.html">projects</a>
+      <a href="blog/">blog</a>
+      <a href="hobbies.html">hobbies</a>
+    </nav>
+  </header>
+  <main class="about">
+    <h1>hi, i’m bianca!</h1>
+    <p class="tagline">working at the intersection of creative ML, data, &amp; design.</p>
+
+    <h2 class="up-to">what i’m up to:</h2>
+    <ul class="now">
+      <li>building BeadSim: simulate keychains with your own bead collection</li>
+      <li>student researcher @ COFAIR</li>
+      <li>machine learning engineer @ launchpad</li>
+    </ul>
+
+    <h2 class="previously">previously:</h2>
+    <ul class="prev">
+      <li>student researcher @ CSUDH</li>
+      <li>co-captain of VEX 687D</li>
+    </ul>
+  </main>
+  <img class="about-art" data-tulip3d src="assets/tulip.svg" alt="" aria-hidden="true" width="325" height="662">
+  <footer class="contact">
+    <span>contact me!</span>
+    <a href="mailto:bianca_cardona@berkeley.edu" aria-label="email">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2z" fill="currentColor"/><path d="M2.5 5.5 12 13l9.5-7.5" fill="none" stroke="var(--bg)" stroke-width="1.6"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/in/biancacardonaa/" target="_blank" rel="noopener" aria-label="LinkedIn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2h18a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm3.3 7.5V18h2.6V9.5H6.3zm1.3-4.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM10.6 9.5V18h2.6v-4.4c0-1.2.4-2.2 1.7-2.2 1.2 0 1.4 1 1.4 2.2V18h2.6v-4.9c0-2.4-.6-3.8-3-3.8-1.3 0-2.2.6-2.6 1.3V9.5h-2.7z"/></svg>
+    </a>
+    <a href="https://github.com/bonkacardonut" target="_blank" rel="noopener" aria-label="GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+    </a>
+  </footer>
+  <script src="script.js"></script>
+  <script src="tulip3d-data.js?v=8"></script>
+  <script src="tulip3d.js?v=8"></script>
+  <script src="cursor-trail.js"></script>
+</body>
+</html>
