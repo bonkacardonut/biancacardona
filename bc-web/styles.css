@@ -172,6 +172,24 @@ body { position: relative; }
 .contact a:hover { color: var(--ink); }
 .contact svg { width: 24px; height: 24px; }
 
+/* ---------- 3D tulip (tulip3d.js swaps it in for the .about-art drawing) ----------
+   The canvas is wider than the drawing (room on each side for parts that swing
+   out as it turns) but lines up with it exactly. */
+canvas.tulip3d {
+  position: absolute;
+  left: calc(862.4px - 324.9px * 37.83 / 361);
+  top: 138.3px;
+  width: calc(324.9px * 436.66 / 361);
+  aspect-ratio: 436.66 / 735;
+  cursor: grab;
+  touch-action: pan-y;
+}
+canvas.tulip3d:active { cursor: grabbing; }
+canvas.tulip3d:focus-visible { outline: 2px dashed var(--rose); outline-offset: 6px; }
+@media (max-width: 1100px) {
+  canvas.tulip3d { position: static; display: block; width: calc(min(260px, 65vw) * 436.66 / 361); margin: 0 auto 40px; }
+}
+
 /* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
   .hobby-art { left: 0; flex-wrap: wrap; }
