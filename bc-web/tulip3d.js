@@ -295,8 +295,6 @@
   const PNX = new Float32Array(NX), PNY = new Float32Array(NY), PNZ = new Float32Array(NZ);
   const PG = new Int16Array(G), PPAL = new Int16Array(PAL), PF = new Uint8Array(FACE);
 
-  // The dotted shadow line stays put.
-  const ground = cellsOf((r, c) => partAt(r, c) === "G").map(([r, c]) => [r, c, cell(r, c)]);
 
   // ---------- canvas ----------
   const canvas = document.createElement("canvas");
@@ -388,10 +386,6 @@
         g = pal[Math.min(pal.length - 1, Math.floor((1 - lit) * pal.length))];
       }
       ctx.setTransform(k, 0, 0, k, (X0 + c * PX) * k, (Y0 + r * PY) * k);
-      ctx.fill(paths[g]);
-    }
-    for (const [r, c, g] of ground) {
-      ctx.setTransform(k, 0, 0, k, (X0 + c * PX + PAD) * k, (Y0 + r * PY) * k);
       ctx.fill(paths[g]);
     }
   }
