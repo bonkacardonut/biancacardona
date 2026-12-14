@@ -1,13 +1,12 @@
-// Home page tagline: types a phrase out, pauses, backspaces it, and moves on to
-// another one picked at random, forever, with a blinking caret.
+// Home page tagline: types each phrase out, pauses, backspaces it, and moves on to
+// the next one in order, looping forever, with a blinking caret.
 // The first phrase stays in the page as plain text (for screen readers and if
 // JavaScript is off); the typing is drawn on top, and space is kept for the
 // longest phrase so nothing below jumps around.
 
 (() => {
   // ===== SETTINGS =====
-  // The phrases it picks from, in random order (never the same one twice in a row).
-  // Add, remove or reword freely.
+  // The phrases it cycles through, in this order. Add, remove or reword freely.
   const PHRASES = [
     ">> working at the intersection of data, ML, and design",
     ">> (b)rainstorming. (c)reating. it's in my name!",
@@ -39,14 +38,11 @@
   el.append(sizer, typed);
   el.classList.add("is-typing");
 
-  // a random phrase, but never the one just shown
-  const pick = (not) => {
-    if (PHRASES.length < 2) return 0;
-    let n;
-    do n = Math.floor(Math.random() * PHRASES.length); while (n === not);
-    return n;
-  };
-  let p = pick(-1), i = 0;
+  // the ">> " at the start never gets erased; only the words after it are typed
+  const PREFIX = ">> ";
+  const START = PREFIX.length;
+  out.textContent = PREFIX;
+  let p = 0, i = START;
   const type = () => {
     out.textContent = PHRASES[p].slice(0, ++i);
     if (i < PHRASES[p].length) setTimeout(type, TYPE_SPEED);
@@ -54,8 +50,8 @@
   };
   const erase = () => {
     out.textContent = PHRASES[p].slice(0, --i);
-    if (i > 0) setTimeout(erase, DELETE_SPEED);
-    else { p = pick(p); setTimeout(type, GAP); }
+    if (i > START) setTimeout(erase, DELETE_SPEED);
+    else { p = (p + 1) % PHRASES.length; setTimeout(type, GAP); }
   };
   setTimeout(type, START_DELAY);
 })();
