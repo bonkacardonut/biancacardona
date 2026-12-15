@@ -57,10 +57,8 @@
     nav a { text-decoration: none; }
     nav a:hover { text-decoration: underline; text-decoration-thickness: 0.08em; }
     /* the small line under the greeting (placed by about-splash.js) */
-    #caption { left: 50%; transform: translateX(-50%); margin: 0; display: grid; justify-items: center; gap: 0.78em; white-space: nowrap; pointer-events: none; }
+    #caption { left: 50%; transform: translateX(-50%); margin: 0; display: grid; justify-items: center; gap: 0.3em; white-space: nowrap; pointer-events: none; }
     #caption[hidden] { display: none; }
-    #caption.stepped { rotate: -1.6deg; gap: 0.62em; }
-    #caption.stepped .hl + .hl { margin-left: 1.5em; }
     /* "what i'm up to": the words only. Its frame and lettered title are drawn by about-splash.js */
     #now { position: fixed; z-index: 1; box-sizing: border-box; padding: 3.1em 1.7em 2em 2em; font-weight: 500; color: #4a3434; font-family: "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.36; transform: rotate(var(--tilt, 0deg)); }
     #now[hidden] { display: none; }

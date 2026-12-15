@@ -128,33 +128,10 @@
   // ---------- layout: the original composition on wide screens, stacked on tall ones ----------
   let view, dpr;
   // the captions' highlight: written once here, used on this page and inside the projects and blog pages
-  const CORAL = [220, 129, 107], CORAL_OPACITY = 0.45;   // lower = paler
+  const CORAL = "220 129 107", CORAL_OPACITY = 0.4;   // lower = paler
   const HIGHLIGHT = `
     .hl { position: relative; isolation: isolate; color: #4a3434; font-style: ${CAPTION_TYPE[0]}; font-weight: ${CAPTION_TYPE[1]}; letter-spacing: ${CAPTION_TYPE[2]}; }
-    .hl::before { content: ""; position: absolute; z-index: -1; inset: -0.44em -1.7em -0.46em -0.8em; background: var(--stroke) 0 0 / 100% 100% no-repeat; opacity: ${CORAL_OPACITY}; }`;
-  // one swipe of a wide, slightly dry brush, painted to fit the words: lots of bristle lines that
-  // start and stop unevenly, bow a little, and split apart where the brush lifts off
-  function paintStroke(el, seed) {
-    const b = el.getBoundingClientRect(), em = parseFloat(getComputedStyle(el).fontSize);
-    if (!b.width) return;
-    const w = b.width + em * 2.5, h = b.height + em * 0.9, c = document.createElement("canvas"), g = c.getContext("2d");
-    c.width = Math.ceil(w * 2); c.height = Math.ceil(h * 2); g.scale(2, 2);
-    const v = (n) => { const q = Math.sin(seed * 91.7 + n * 47.3) * 43758.5453; return q - Math.floor(q); };
-    const count = 26, thick = h * 0.74 / count, bow = h * (0.075 + v(1) * 0.04) * (seed % 2 ? 1 : -1), tilt = h * 0.08;
-    for (let i = 0; i < count; i++) {
-      const t = i / (count - 1), edge = Math.abs(t * 2 - 1) ** 3, y = h * 0.14 + t * h * 0.72;
-      const from = em * (0.1 + 0.3 * edge + v(i + 10) * 0.28), to = w - em * (0.08 + 0.5 * edge + v(i + 50) * 0.9);
-      const tone = (v(i + 90) - 0.5) * 18, split = to - em * (0.3 + v(i + 130) * 1.3);
-      const at = (x) => y + Math.sin((x / w) * Math.PI) * bow + (0.5 - x / w) * tilt + Math.sin(x / 37 + i * 1.9) * 0.35;
-      g.strokeStyle = `rgb(${CORAL.map((k) => Math.round(k + tone)).join()})`; g.lineCap = "round";
-      for (const [a, z, wide] of [[from, split, 1.75], [split - 2, to, 0.85]]) {   // full, then running dry
-        g.lineWidth = thick * wide; g.beginPath();
-        for (let x = a; x < z; x += 6) g.lineTo(x, at(x));
-        g.lineTo(z, at(z)); g.stroke();
-      }
-    }
-    el.style.setProperty("--stroke", `url(${c.toDataURL()})`);
-  }
+    .hl::before { content: ""; position: absolute; z-index: -1; inset: -0.06em -0.4em -0.08em; border-radius: 0.14em; background: rgb(${CORAL} / ${CORAL_OPACITY}); }`;
   document.head.append(Object.assign(document.createElement("style"), { textContent: HIGHLIGHT }));
   const frame = document.getElementById("page"), caption = document.getElementById("caption"), now = document.getElementById("now");
   function layout() {
@@ -171,15 +148,12 @@
     caption.style.fontSize = wide ? `calc(clamp(17px, 1.45vw, 26px) * ${CAPTION_TYPE[3]})` : "clamp(20px, 3vw, 32px)";
     write([CAPTION.join(" ")]);
     if (box(caption).width > W - 56) write(CAPTION);
-    const shown = caption.hidden; caption.hidden = false;
-    [...caption.children].forEach((el, i) => paintStroke(el, i + 1));
-    caption.hidden = shown;
     const cap = box(caption), s0 = wide ? W / 1920 * ZOOM : W / 1480, artTop = wide ? 150 : -10, art0 = 975 - artTop;
     const top0 = wide && nav.left > W / 2 + 560 * s0 ? 18 : nav.bottom + 10;
     // the caption always stays above "contact me!", close under the cup
     // stacked: greeting, cup, caption, then the "what i'm up to" label (wide windows are redone below)
     const gap = Math.max(24, 46 * s0);
-    caption.style.justifyItems = ""; caption.classList.remove("stepped");
+    caption.style.justifyItems = "";
     now.style.fontSize = H < 620 && W < 700 ? "13px" : "clamp(14px, 1.9vw, 17px)"; now.classList.toggle("snug", H < 620 && W < 900); now.style.width = Math.min(W - 36, 560) + "px";
     const noteW = parseFloat(now.style.width);
     const noteH = tall(now), below = noteH + cap.height / caption.children.length * 0.75 + Math.min(noteW / 1524, 0.31) * 55;   // the lettering stands above the frame
@@ -189,9 +163,8 @@
     caption.style.top = y0 + art0 * sc + gap + "px";
     caption.style.left = wide ? view.stage.x + 870 * sc + "px" : "50%";   // centred on the cup
     view.note = { x: (wide ? view.stage.x + 870 * sc : W / 2) - noteW / 2, y: y0 + art0 * sc + gap + cap.height + below - noteH, w: noteW, h: noteH };
-    const twoLines = (size) => {   // the caption on two lines, with its highlight repainted to fit
+    const twoLines = (size) => {   // the caption on two lines
       write(CAPTION); caption.style.fontSize = size;
-      const hid = caption.hidden; caption.hidden = false; [...caption.children].forEach((el, i) => paintStroke(el, i + 1)); caption.hidden = hid;
       return box(caption);
     };
     if (wide && W >= 900) {   // desktop: drawing on the left, words on the right, like the projects and blog pages
@@ -199,10 +172,10 @@
       const left = (W - ART * k - space - w) / 2, col = left + ART * k + space;
       view.stage = place(k, left - 50 * k, (contact.top + 6 - 825 * k) / 2 - 150 * k);
       now.style.width = w + "px"; now.style.fontSize = "clamp(14px, 1.22vw, 30px)";
-      caption.style.justifyItems = "start"; caption.classList.add("stepped");
-      const c = twoLines(`calc(clamp(15px, 1.62vw, 38px) * ${CAPTION_TYPE[3]})`), h = tall(now), air = c.height * 0.4;
+      caption.style.justifyItems = "start";
+      const c = twoLines(`calc(clamp(15px, 1.62vw, 38px) * ${CAPTION_TYPE[3]})`), h = tall(now), air = c.height * 0.55;
       const y = Math.max(nav.bottom + 18, view.stage.y + 540 * k - (c.height + air + h) / 2);   // level with the middle of the drawing
-      caption.style.left = col + c.width / 2 - W * 0.006 + "px"; caption.style.top = y + "px";
+      caption.style.left = col + W * 0.008 + parseFloat(getComputedStyle(caption).fontSize) * 0.4 + c.width / 2 + "px"; caption.style.top = y + "px";
       view.note = { x: col + W * 0.008, y: y + c.height + air, w, h };
     }
     if (wide && W < 900 && H < 520) {   // a phone on its side: drawing on the left, words on the right
@@ -711,10 +684,8 @@
       .leave main { visibility: hidden; }
       ${Array.from({ length: 12 }, (_, i) => `.arrive :is(.project-card, .post-list li):nth-child(${i + 1}) { animation-delay: ${0.17 + i * 0.17}s; }`).join("")}
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; visibility: visible !important; } }`;
-    paintInside(f);   // again after a resize
     for (const a of d.querySelectorAll('a[href^="http"]')) if (a.host !== location.host) { a.target = "_blank"; a.rel = "noopener"; }
   }
-  const paintInside = (f) => { for (const el of f.contentDocument.querySelectorAll(".hl")) paintStroke(el, f.title === "blog" ? 4 : 3); };
   function page(name) {
     if (pages[name]) return pages[name];
     const f = document.createElement("iframe");
@@ -734,7 +705,6 @@
     const { f, ready } = page(name);
     await ready;
     pageClass(f, "wait"); f.hidden = false;
-    paintInside(f);
     await new Promise(requestAnimationFrame);
     pageClass(f, "arrive");
   }
