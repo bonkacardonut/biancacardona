@@ -19,7 +19,7 @@
   const BLOG_CAPTION = "i write on certain occasions";   // the projects one is in projects.html
   const ZOOM = 0.86;         // size of the cup, splash and greeting on wide screens (1 = fills the width)
   // caption lettering: font-style, weight, letter spacing, size (compared with the menu's)
-  const CAPTION_TYPE = ["normal", 500, "0", 1.3];
+  const CAPTION_TYPE = ["normal", 400, "0", 1.3];
   const FLOAT = true;        // the lettering bobs when the cursor stirs the matcha (false = off)
   const FPS = 15;            // drawings are held for 1 or more of these frames; lower = slower and choppier
   const SPLASH_DOWN = 100, TEXT_DOWN = 118;   // how far the splash / greeting sit below the concept drawing
