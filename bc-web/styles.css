@@ -23,7 +23,8 @@ html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--rose);
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  word-spacing: 0.05em;   /* this font sets its words a little tight */
   font-size: 21.6px;
   line-height: normal;
   min-height: 100vh;

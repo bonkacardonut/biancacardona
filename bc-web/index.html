@@ -4,12 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>about | bianca cardona</title>
+  <meta name="description" content="working at the intersection of data, ML, and design">
+  <!-- the card that shows when the link is shared -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://biancacardona.com/">
+  <meta property="og:title" content="bianca cardona">
+  <meta property="og:description" content="working at the intersection of data, ML, and design">
+  <meta property="og:image" content="https://biancacardona.com/assets/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="hi, i’m bianca! handwritten over a swirly matcha latte">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="inter" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+  <link id="site-font" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
   <style>
     /* ===== home page: the matcha cup (drawings in about-splash.js, traced art in about-splash-data.js) ===== */
     html, body { margin: 0; height: 100%; overflow: hidden; }
+    body { word-spacing: 0.05em; }   /* this font sets its words a little tight */
     /* background: watercolor paper over soft white. opacity: 1 = solid, lower = more see-through */
     html { background: #fffdf9; }
     body { background: none; }
@@ -24,7 +36,7 @@
     .hit[hidden] { display: none; }
     /* menu, contact and caption: same font, size and color */
     :root { --bg: #f8f5ee; --side: max(20px, 2.6vw); --foot: max(24px, 2.3vw); }
-    nav, footer, #caption { position: fixed; z-index: 3; color: #9b6868; font-family: "Inter", system-ui, sans-serif; font-size: clamp(18px, 1.5vw, 28px); line-height: 1.35; }
+    nav, footer, #caption { position: fixed; z-index: 3; color: #9b6868; font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: clamp(18px, 1.5vw, 28px); line-height: 1.35; }
     nav { top: max(16px, 1.5vw); right: var(--side); display: flex; gap: 1.3em; }
     nav a { position: relative; color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 0.08em; }
     nav a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: -0.02em -0.4em -0.1em; background: url(assets/about-matcha.jpg) 0 0 / 260px; clip-path: polygon(0 16%, 48% 6%, 98% 10%, 100% 88%, 52% 94%, 2% 100%); }
@@ -47,6 +59,15 @@
     /* the small line under the greeting (placed by about-splash.js) */
     #caption { left: 50%; transform: translateX(-50%); margin: 0; display: grid; justify-items: center; gap: 0.78em; white-space: nowrap; pointer-events: none; }
     #caption[hidden] { display: none; }
+    #caption.stepped { rotate: -1.6deg; gap: 0.62em; }
+    #caption.stepped .hl + .hl { margin-left: 1.5em; }
+    /* "what i'm up to": the words only. Its frame and lettered title are drawn by about-splash.js */
+    #now { position: fixed; z-index: 1; box-sizing: border-box; padding: 3.1em 1.7em 2em 2em; font-weight: 500; color: #4a3434; font-family: "Plus Jakarta Sans", system-ui, sans-serif; line-height: 1.36; transform: rotate(var(--tilt, 0deg)); }
+    #now[hidden] { display: none; }
+    #now ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85em; }
+    #now.snug { padding: 2.8em 1.4em 1.6em 1.7em; }
+    #now.snug ul { gap: 0.5em; }
+    #now li { text-wrap: pretty; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   </style>
 </head>
@@ -60,6 +81,14 @@
   <main>
     <h1 class="sr">hi, i’m bianca!</h1>
     <p id="caption" hidden><span class="hl">working at the intersection of data, ML, and design</span></p>
+    <section id="now" hidden>
+      <h2 class="sr">what i’m up to:</h2>
+      <ul>
+        <li>building BeadSim: simulate keychains with your own bead collection</li>
+        <li>student researcher @&nbsp;COFAIR</li>
+        <li>machine learning engineer @&nbsp;launchpad</li>
+      </ul>
+    </section>
     <button class="hit" data-hit="cup" aria-label="splash the matcha again"></button>
     <button class="hit" data-hit="arrowL" aria-label="previous page"></button>
     <button class="hit" data-hit="arrowR" aria-label="next page"></button>

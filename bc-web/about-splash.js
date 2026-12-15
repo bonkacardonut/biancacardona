@@ -156,7 +156,7 @@
     el.style.setProperty("--stroke", `url(${c.toDataURL()})`);
   }
   document.head.append(Object.assign(document.createElement("style"), { textContent: HIGHLIGHT }));
-  const frame = document.getElementById("page"), caption = document.getElementById("caption");
+  const frame = document.getElementById("page"), caption = document.getElementById("caption"), now = document.getElementById("now");
   function layout() {
     const W = innerWidth, H = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -165,6 +165,7 @@
     // About page, at every size: greeting, cup, then the caption centred underneath. The caption is
     // measured first (one line if it fits, otherwise two even ones) and the drawing fits around it.
     const box = (el) => { const was = el.hidden; el.hidden = false; const b = el.getBoundingClientRect(); el.hidden = was; return b; };
+    const tall = (el) => { const was = el.hidden; el.hidden = false; const h = el.offsetHeight; el.hidden = was; return h; };   // height before any tilt
     const wide = W / H > 1.15, nav = box(document.querySelector("nav")), contact = box(document.querySelector("footer"));
     const write = (lines) => caption.replaceChildren(...lines.map((t) => Object.assign(document.createElement("span"), { className: "hl", textContent: t })));
     caption.style.fontSize = wide ? `calc(clamp(17px, 1.45vw, 26px) * ${CAPTION_TYPE[3]})` : "clamp(20px, 3vw, 32px)";
@@ -176,11 +177,45 @@
     const cap = box(caption), s0 = wide ? W / 1920 * ZOOM : W / 1480, artTop = wide ? 150 : -10, art0 = 975 - artTop;
     const top0 = wide && nav.left > W / 2 + 560 * s0 ? 18 : nav.bottom + 10;
     // the caption always stays above "contact me!", close under the cup
-    const floor = contact.top - cap.height * 0.6 - cap.height, gap = Math.max(24, 46 * s0);
+    // stacked: greeting, cup, caption, then the "what i'm up to" label (wide windows are redone below)
+    const gap = Math.max(24, 46 * s0);
+    caption.style.justifyItems = ""; caption.classList.remove("stepped");
+    now.style.fontSize = H < 620 && W < 700 ? "13px" : "clamp(14px, 1.9vw, 17px)"; now.classList.toggle("snug", H < 620 && W < 900); now.style.width = Math.min(W - 36, 560) + "px";
+    const noteW = parseFloat(now.style.width);
+    const noteH = tall(now), below = noteH + cap.height / caption.children.length * 0.75 + Math.min(noteW / 1524, 0.31) * 55;   // the lettering stands above the frame
+    const floor = contact.top - 14 - below - cap.height;
     const sc = Math.min(s0, (floor - gap - top0) / art0), y0 = top0 + (floor - gap - top0 - art0 * sc) / 2;
     view = { lid: wide ? LID_WIDE : LID_TALL, stage: place(sc, W / 2 - 945 * sc, y0 - artTop * sc) };
     caption.style.top = y0 + art0 * sc + gap + "px";
     caption.style.left = wide ? view.stage.x + 870 * sc + "px" : "50%";   // centred on the cup
+    view.note = { x: (wide ? view.stage.x + 870 * sc : W / 2) - noteW / 2, y: y0 + art0 * sc + gap + cap.height + below - noteH, w: noteW, h: noteH };
+    const twoLines = (size) => {   // the caption on two lines, with its highlight repainted to fit
+      write(CAPTION); caption.style.fontSize = size;
+      const hid = caption.hidden; caption.hidden = false; [...caption.children].forEach((el, i) => paintStroke(el, i + 1)); caption.hidden = hid;
+      return box(caption);
+    };
+    if (wide && W >= 900) {   // desktop: drawing on the left, words on the right, like the projects and blog pages
+      const ART = 1600, k = Math.min(W * 0.612 / ART, (contact.top - 24) / 840), space = W * 0.033, w = Math.min(W * 0.93 - ART * k - space, Math.max(540, W * 0.27));
+      const left = (W - ART * k - space - w) / 2, col = left + ART * k + space;
+      view.stage = place(k, left - 50 * k, (contact.top + 6 - 825 * k) / 2 - 150 * k);
+      now.style.width = w + "px"; now.style.fontSize = "clamp(14px, 1.22vw, 30px)";
+      caption.style.justifyItems = "start"; caption.classList.add("stepped");
+      const c = twoLines(`calc(clamp(15px, 1.62vw, 38px) * ${CAPTION_TYPE[3]})`), h = tall(now), air = c.height * 0.4;
+      const y = Math.max(nav.bottom + 18, view.stage.y + 540 * k - (c.height + air + h) / 2);   // level with the middle of the drawing
+      caption.style.left = col + c.width / 2 - W * 0.006 + "px"; caption.style.top = y + "px";
+      view.note = { x: col + W * 0.008, y: y + c.height + air, w, h };
+    }
+    if (wide && W < 900 && H < 520) {   // a phone on its side: drawing on the left, words on the right
+      const k = Math.min(W * 0.485 / 1540, (contact.top - 20) / 840), mid = W * 0.76;
+      view.stage = place(k, W * 0.265 + 4 - 880 * k, (contact.top - 825 * k) / 2 - 150 * k);
+      now.style.fontSize = "13px"; now.style.width = W * 0.43 + "px";
+      const words = twoLines("17px").height, w = W * 0.43, h = tall(now), y = nav.bottom + Math.max(14, (H - nav.bottom - words - h - 22) / 2);
+      caption.style.left = mid + "px"; caption.style.top = y + "px";
+      view.note = { x: mid - w / 2, y: y + words + 26, w, h };
+    }
+    view.note.tilt = wide ? 1.3 : 0.6;
+    now.style.setProperty("--tilt", view.note.tilt + "deg");
+    now.style.left = view.note.x + "px"; now.style.top = view.note.y + "px";
     // the parked cup is the page's title: big and to the left, or on top of the page on phones
     const navEnd = nav.bottom + 6, beside = W >= 900;
     // cup + splash + lid are about 720 x 830 drawing pixels together
@@ -505,6 +540,23 @@
     label: "about",
     moving: false,
   };
+  // The "what i'm up to" label: its frame and lettering are one drawing (NOTE_ART). It is scaled to the
+  // label's width, then only the straight runs of the sides are lengthened or shortened to fit the
+  // words, so the corners, the line and the lettering keep their shape.
+  function drawNote() {
+    const { x, y, w, h, tilt } = view.note, { box: [bx, by, bw, bh], frame: rim, title, paper } = NOTE_ART;
+    const k = Math.min(w / bw, 0.31), moreX = w / k - bw, moreY = h / k - bh;   // k: one size for the whole drawing
+    const at = (px, py) => [(px / 10 - bx + moreX * span(px / 10, 1180, 1500)) * k, (py / 10 - by + moreY * span(py / 10, 340, 1040)) * k];
+    const trace = (lines) => {
+      ctx.beginPath();
+      for (const c of lines) { for (let i = 0; i < c.length; i += 2) { const p = at(c[i], c[i + 1]); i ? ctx.lineTo(...p) : ctx.moveTo(...p); } ctx.closePath(); }
+    };
+    use({ s: 1, x, y });
+    ctx.translate(w / 2, h / 2); ctx.rotate(tilt * Math.PI / 180); ctx.translate(-w / 2, -h / 2);
+    trace([paper]); ctx.fillStyle = "#fffdf8"; ctx.fill();
+    ctx.fillStyle = ctx.strokeStyle = INK; ctx.lineJoin = "round"; ctx.lineWidth = Math.max(0.7, view.stage.s * 2.6);   // a touch heavier, to sit with the cup's line
+    for (const lines of [rim, title]) { trace(lines); ctx.fill("evenodd"); ctx.stroke(); }
+  }
   let hovered = -1;   // which arrow the cursor (or keyboard focus) is on: 0 left, 1 right
   function draw() {
     const { n, cup: [dx, rot, squash], lid: [k, lift, tilt], away, smear } = scene, ink2 = scene.moving ? 1 + (n % 2) : 0;
@@ -553,6 +605,7 @@
     }
     if (scene.flicks >= 0) drawFlicks(scene.flicks, n);
 
+    if (!now.hidden) drawNote();
     if (scene.arrows) [art.arrowL, art.arrowR].forEach((p, i) => {
       const at = arrowSpot(i);
       use({ s: at.s, x: at.x - p.box.cx * at.s, y: at.y - p.box.cy * at.s });
@@ -639,7 +692,7 @@
     for (const p of d.querySelectorAll("main > .projects-intro, main > .blog-intro")) if (!p.querySelector(".hl")) {
       const hl = d.createElement("span"); hl.className = "hl"; hl.append(...p.childNodes); p.append(hl);
     }
-    if (!d.getElementById("caption-font")) d.head.append(Object.assign(d.createElement("link"), { id: "caption-font", rel: "stylesheet", href: document.getElementById("inter").href }));
+    if (!d.getElementById("caption-font")) d.head.append(Object.assign(d.createElement("link"), { id: "caption-font", rel: "stylesheet", href: document.getElementById("site-font").href }));
     css.textContent = `
       ${HIGHLIGHT}
       html, body { background: transparent !important; }
@@ -714,11 +767,11 @@
       requestAnimationFrame(tick);
     });
   }
-  const hideArrows = () => { scene.arrows = 0; hovered = -1; caption.hidden = true; placeLinks(); };
+  const hideArrows = () => { scene.arrows = 0; hovered = -1; caption.hidden = now.hidden = true; placeLinks(); };
   // at rest only the splash and its lettering change, back and forth between two drawings
   async function rest() {
     scene.moving = false; scene.f = 0; scene.n = 0;
-    caption.hidden = !!scene.away;
+    caption.hidden = now.hidden = !!scene.away;
     draw(); placeLinks();
     if (still.matches) return;
     const mine = run;
@@ -804,7 +857,7 @@
   addEventListener("resize", () => { layout(); if (loaded) draw(); });
 
   layout();
-  document.fonts.ready.then(() => { layout(); if (loaded) draw(); });   // measure again once Inter is in
+  document.fonts.ready.then(() => { layout(); if (loaded) draw(); });   // measure again once the font is in
   // index.html#board lays every drawing out on one page, like an animator's contact sheet
   function board() {
     const rows = [...INTRO, ...CLOSE, ...MOVE(1, "projects"), ...POP_TITLE], cols = 8, w = Math.floor(innerWidth / cols), h = Math.round(w * innerHeight / innerWidth);
