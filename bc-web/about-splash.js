@@ -19,7 +19,7 @@
   const BLOG_CAPTION = "i write on certain occasions";   // the projects one is in projects.html
   const ZOOM = 0.86;         // size of the cup, splash and greeting on wide screens (1 = fills the width)
   // caption lettering: font-style, weight, letter spacing, size (compared with the menu's)
-  const CAPTION_TYPE = ["normal", 300, "0", 1.3];
+  const CAPTION_TYPE = ["normal", 500, "0", 1.3];
   const FLOAT = true;        // the lettering bobs when the cursor stirs the matcha (false = off)
   const FPS = 15;            // drawings are held for 1 or more of these frames; lower = slower and choppier
   const SPLASH_DOWN = 100, TEXT_DOWN = 118;   // how far the splash / greeting sit below the concept drawing
@@ -676,7 +676,7 @@
       /* the cup is the title now (still there for screen readers) */
       main:is(.projects, .blog) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       /* the caption sits at the top left of the content, lined up with its edge */
-      main[class] > :is(.projects-intro, .blog-intro) { font-size: calc(clamp(17px, 1.45vw, 26px) * ${CAPTION_TYPE[3]}); line-height: 1.35; text-align: ${view.beside ? "left" : "center"}; margin: 0 0 ${view.beside ? 30 : 34}px ${view.beside ? "0.6em" : 0}; }
+      main[class] > :is(.projects-intro, .blog-intro) { font-size: ${view.beside ? `calc(clamp(13px, ${innerWidth * 0.0138}px, 32px) * ${CAPTION_TYPE[3]})` : `clamp(18px, ${innerWidth * 0.026}px, 28px)`}; line-height: 1.35; text-align: ${view.beside ? "left" : "center"}; margin: 0 0 ${view.beside ? 30 : 34}px ${view.beside ? "0.6em" : 0}; }
       ${view.beside ? "main.blog { padding-top: 20vh !important; } .post-list { margin-top: 0; }" : ""}
       @keyframes place { 0% { visibility: visible; transform: rotate(-2.2deg) translate(-9px, 7px); } 50% { visibility: visible; transform: rotate(1deg) translate(3px, -2px); } 100% { visibility: visible; transform: none; } }
       .wait :is(main > h1, main > p, .project-card, .post-list li), .arrive :is(main > h1, main > p, .project-card, .post-list li) { visibility: hidden; }
