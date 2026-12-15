@@ -19,7 +19,7 @@
   const BLOG_CAPTION = "i write on certain occasions";   // the projects one is in projects.html
   const ZOOM = 0.86;         // size of the cup, splash and greeting on wide screens (1 = fills the width)
   // caption lettering: font-style, weight, letter spacing, size (compared with the menu's)
-  const CAPTION_TYPE = ["italic", 500, "-0.005em", 1.3];
+  const CAPTION_TYPE = ["normal", 300, "0", 1.3];
   const FLOAT = true;        // the lettering bobs when the cursor stirs the matcha (false = off)
   const FPS = 15;            // drawings are held for 1 or more of these frames; lower = slower and choppier
   const SPLASH_DOWN = 100, TEXT_DOWN = 118;   // how far the splash / greeting sit below the concept drawing
@@ -145,7 +145,7 @@
     const tall = (el) => { const was = el.hidden; el.hidden = false; const h = el.offsetHeight; el.hidden = was; return h; };   // height before any tilt
     const wide = W / H > 1.15, nav = box(document.querySelector("nav")), contact = box(document.querySelector("footer"));
     const write = (lines) => caption.replaceChildren(...lines.map((t) => Object.assign(document.createElement("span"), { className: "hl", textContent: t })));
-    caption.style.fontSize = wide ? `calc(clamp(17px, 1.45vw, 26px) * ${CAPTION_TYPE[3]})` : "clamp(20px, 3vw, 32px)";
+    caption.style.fontSize = wide ? `calc(clamp(15px, 1.25vw, 22px) * ${CAPTION_TYPE[3]})` : "clamp(18px, 2.6vw, 28px)";
     write([CAPTION.join(" ")]);
     if (box(caption).width > W - 56) write(CAPTION);
     const cap = box(caption), s0 = wide ? W / 1920 * ZOOM : W / 1480, artTop = wide ? 150 : -10, art0 = 975 - artTop;
@@ -173,16 +173,16 @@
       view.stage = place(k, left - 50 * k, (contact.top + 6 - 825 * k) / 2 - 150 * k);
       now.style.width = w + "px"; now.style.fontSize = "clamp(14px, 1.22vw, 30px)";
       caption.style.justifyItems = "start";
-      const c = twoLines(`calc(clamp(15px, 1.62vw, 38px) * ${CAPTION_TYPE[3]})`), h = tall(now), air = c.height * 0.55;
+      const c = twoLines(`calc(clamp(13px, 1.38vw, 32px) * ${CAPTION_TYPE[3]})`), h = tall(now), air = c.height * 0.62;
       const y = Math.max(nav.bottom + 18, view.stage.y + 540 * k - (c.height + air + h) / 2);   // level with the middle of the drawing
-      caption.style.left = col + W * 0.008 + parseFloat(getComputedStyle(caption).fontSize) * 0.4 + c.width / 2 + "px"; caption.style.top = y + "px";
+      caption.style.left = col + W * 0.008 + parseFloat(getComputedStyle(now).paddingLeft) + c.width / 2 + "px"; caption.style.top = y + "px";
       view.note = { x: col + W * 0.008, y: y + c.height + air, w, h };
     }
     if (wide && W < 900 && H < 520) {   // a phone on its side: drawing on the left, words on the right
       const k = Math.min(W * 0.485 / 1540, (contact.top - 20) / 840), mid = W * 0.76;
       view.stage = place(k, W * 0.265 + 4 - 880 * k, (contact.top - 825 * k) / 2 - 150 * k);
       now.style.fontSize = "13px"; now.style.width = W * 0.43 + "px";
-      const words = twoLines("17px").height, w = W * 0.43, h = tall(now), y = nav.bottom + Math.max(14, (H - nav.bottom - words - h - 22) / 2);
+      const words = twoLines("15.5px").height, w = W * 0.43, h = tall(now), y = nav.bottom + Math.max(14, (H - nav.bottom - words - h - 22) / 2);
       caption.style.left = mid + "px"; caption.style.top = y + "px";
       view.note = { x: mid - w / 2, y: y + words + 26, w, h };
     }

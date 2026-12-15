@@ -8,14 +8,6 @@
   --receipt-red: #c95a43; /* backdrop behind the receipt image */
 }
 
-/* Iosevka Charon (nav). Drop the font file into /assets and uncomment to use it exactly:
-@font-face {
-  font-family: "Iosevka Charon";
-  src: url("assets/IosevkaCharon-Regular.woff2") format("woff2");
-  font-weight: 400;
-}
-*/
-
 * { box-sizing: border-box; }
 
 html, body { margin: 0; }
@@ -23,9 +15,9 @@ html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--rose);
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  word-spacing: 0.05em;   /* this font sets its words a little tight */
+  font-family: "Helvetica Neue", "Inter Tight", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 21.6px;
+  font-weight: 300;   /* light for reading, regular for titles and labels */
   line-height: normal;
   min-height: 100vh;
 }
@@ -36,7 +28,7 @@ body {
   justify-content: space-between;
   align-items: baseline;
   padding: 36px 50.4px 0 43.2px;
-  font-family: "Iosevka Charon", "Iosevka", "Iosevka Term", ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 400;
   font-size: 28.8px;
   color: var(--rose);
 }
@@ -49,13 +41,13 @@ body {
 h1 {
   margin: 0;
   font-size: 58.5px;
-  font-weight: 700;
+  font-weight: 400; letter-spacing: 0.01em;
   color: var(--ink);
 }
 h2 {
   margin: 0;
   font-size: 27px;
-  font-weight: 600;
+  font-weight: 400; letter-spacing: 0.01em;
   color: var(--ink);
   text-decoration: underline;
   text-underline-position: from-font;
@@ -125,7 +117,7 @@ p { margin: 0; }
 .card-title {
   position: absolute;
   left: 340.2px; top: 75.6px;
-  font-size: 36px; font-weight: 700; color: var(--ink);
+  font-size: 36px; font-weight: 400; color: var(--ink);
   white-space: nowrap;
 }
 .card-text { position: absolute; left: 340.2px; top: 133.2px; width: 306.9px; }
@@ -183,7 +175,7 @@ body { position: relative; }
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: "Iosevka Charon", "Iosevka", "Iosevka Term", ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 400;
   font-size: 21.6px;
 }
 .contact span { margin-right: 4px; }
@@ -263,7 +255,7 @@ html.heart-cursor :is(a, button, label, summary, [role="button"], select) {
   color: var(--rose);
   white-space: nowrap;
   font-size: 0.8em;
-  font-family: "Iosevka Charon", "Iosevka", "Iosevka Term", ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 400; font-variant-numeric: tabular-nums;
 }
 /* blog list: dates in a column on the left, titles lined up after them */
 .post-list li { display: grid; grid-template-columns: auto 1fr; column-gap: 1.2em; align-items: baseline; }
