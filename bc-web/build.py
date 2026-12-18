@@ -104,7 +104,7 @@ def load_posts():
                 d = date.fromisoformat(meta["date"])
             except ValueError:
                 raise SystemExit(f"{f.name}: date should look like 2026-11-15")
-            pretty = f"{d:%m/%d/%Y}"
+            pretty = f"{d:%m.%d.%y}"   # like 11.15.26
         posts.append({"title": meta["title"], "blurb": meta.get("blurb", ""), "date": pretty, "slug": slug, "body": body})
     return posts
 

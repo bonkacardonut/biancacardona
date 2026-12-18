@@ -195,13 +195,16 @@
     view.beside = beside;
     frame.style.top = (beside ? navEnd + 8 : base + 36) + "px";
     view.gutter = beside ? Math.round(mid + 420 * s + W * 0.014) : 0;
+    view.groupLeft = mid - 420 * s;   // left edge of bowl + splash + whisk
     for (const f of frame.children) dress(f);
+    if (scene.away && !busy) scene.slide = slideFor(here);   // e.g. a window made narrower: no sliding when stacked
     placeLinks();
   }
+  const corner = () => ({ ...view.corner, x: view.corner.x + scene.slide });
   const CUP = { x: 640, y: 516, w: 416, h: 392 };   // the bowl in the drawing (its clickable area)
   const arrowSpot = (i) => {
     const p = i ? art.arrowR : art.arrowL, v = view.stage;
-    if (scene.away) return { x: view.cornerArrows[i][0], y: view.cornerArrows[i][1], s: view.cornerArrowSize };
+    if (scene.away) return { x: view.cornerArrows[i][0] + scene.slide, y: view.cornerArrows[i][1], s: view.cornerArrowSize };
     return { x: v.x + p.box.cx * v.s, y: v.y + p.box.cy * v.s, s: v.s };
   };
   function placeLinks() {
@@ -209,7 +212,7 @@
     for (const el of document.querySelectorAll("[data-hit]")) {
       const a = el.dataset.hit;
       if (a === "cup") {
-        const v = scene.away ? view.corner : view.stage;
+        const v = scene.away ? corner() : view.stage;
         put(el, v.x + CUP.x * v.s, v.y + CUP.y * v.s, CUP.w * v.s, CUP.h * v.s);
       } else if (a.startsWith("arrow")) {
         const i = a === "arrowR" ? 1 : 0, p = arrowSpot(i), w = Math.max(40, art[a].box.w * p.s + 16), h = Math.max(40, art[a].box.h * p.s + 16);
@@ -660,6 +663,7 @@
     away: 0,         // 0 = cup in the middle, 1 = on the left
     arrows: 0,
     label: "about",
+    slide: 0,        // pixels the parked bowl moves right (graphics page: bowl and poster centred together)
     moving: false,
   };
   // The "what i'm up to" label: its frame and lettering are one drawing (NOTE_ART). It is scaled to the
@@ -686,7 +690,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
 
-    const a = view.stage, b = view.corner, s = a.s * (b.s / a.s) ** away;
+    const a = view.stage, b = corner(), s = a.s * (b.s / a.s) ** away;
     const bx = (v) => v.x + BASE[0] * v.s, by = (v) => v.y + BASE[1] * v.s;   // moves by the middle of its base
     use({ s, x: bx(a) + (bx(b) - bx(a)) * away - BASE[0] * s, y: by(a) + (by(b) - by(a)) * away - BASE[1] * s });
     const onCup = (fn) => {
@@ -818,7 +822,7 @@
       ${HIGHLIGHT}
       html, body { background: transparent !important; }
       header.nav, footer, .contact { display: none !important; }
-      body { padding: 0 ${view.gutter}px; }
+      body { padding: 0 ${view.gutter + (f.title === "graphics" ? slideFor("graphics") : 0)}px; }
       body { padding-right: ${view.beside ? Math.round(innerWidth * 0.045) : 0}px; }
       body main { padding-top: 26px !important; }
       /* the cup is the title now (still there for screen readers) */
@@ -833,7 +837,28 @@
       ${Array.from({ length: 12 }, (_, i) => `.arrive :is(.project-card, .graphic, .post-list li):nth-child(${i + 1}) { animation-delay: ${0.17 + i * 0.17}s; }`).join("")}
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; visibility: visible !important; } }`;
     for (const a of d.querySelectorAll('a[href^="http"]')) if (a.host !== location.host) { a.target = "_blank"; a.rel = "noopener"; }
+    if (f.title === "graphics" && view.beside) {   // how wide the caption and poster are, then centre them with the bowl
+      const m = d.querySelector("main"), was = slides.graphics;
+      if (m) {   // the caption on one line, the poster and its title: the widest of them, measured so that sliding (which narrows the page) can't feed back into it
+        const hid = f.hidden, vis = f.style.visibility;   // still hidden while it loads: show it for this moment only, invisibly
+        if (hid) { f.style.visibility = "hidden"; f.hidden = false; }
+        const cap = m.querySelector(".graphics-intro"), keep = cap ? cap.style.whiteSpace : "";
+        if (cap) cap.style.whiteSpace = "nowrap";
+        const wide = (el) => Math.max(el.getBoundingClientRect().width, el.scrollWidth);
+        const parts = [...m.querySelectorAll(".graphics-intro .hl, .graphic, .graphic figcaption")].map(wide);
+        if (cap) cap.style.whiteSpace = keep;
+        if (hid) { f.hidden = true; f.style.visibility = vis; }
+        const w = Math.max(0, ...parts) + parseFloat(d.defaultView.getComputedStyle(m).paddingLeft) + 20;
+        slides.graphics = Math.round(Math.max(0, (innerWidth - (view.gutter + w + innerWidth * 0.01) - view.groupLeft) / 2));
+      }
+      if (slides.graphics !== was) {
+        css.textContent = css.textContent.replace(/body \{ padding: 0 \d+px; \}/, `body { padding: 0 ${view.gutter + slides.graphics}px; }`);
+        if (here === "graphics" && !busy) { scene.slide = slides.graphics; placeLinks(); if (loaded) draw(); }
+      }
+    }
   }
+  const slides = {};   // graphics: measured in dress()
+  const slideFor = (name) => (view.beside && slides[name]) || 0;
   function page(name) {
     if (pages[name]) return pages[name];
     const f = document.createElement("iframe");
@@ -928,11 +953,13 @@
         scene.moving = true; scene.drops = -1; scene.flicks = -1;
         if (here === "about") {
           if (scene.splash) await show(CLOSE); else Object.assign(scene, still0);
+          scene.slide = slideFor(want);
           await show(MOVE(1, want));
         } else {
           sendBack(here);
           await show(CLOSE_TITLE);
-          if (want === "about") await show(MOVE(0, want)); else await show([[2, { label: want, cup: [0, 0, 0.04] }], [2, { cup: [0, 0, 0] }]]);
+          if (want === "about") { await show(MOVE(0, want)); scene.slide = 0; }
+          else { const from = scene.slide, to = slideFor(want); await show([[2, { label: want, cup: [0, 0, 0.04], slide: from + (to - from) * 0.55 }], [2, { cup: [0, 0, 0], slide: to }]]); }
         }
         here = want;
         announce(want);
@@ -997,7 +1024,7 @@
     if (first === "about") return intro().catch(() => {});
     // came straight to a page: skip the show
     here = next = first;
-    Object.assign(scene, { away: 1, label: first, whisk: [1, 0, 0, 0, 0], full: 0, splash: "title", arrows: 1 });
+    Object.assign(scene, { away: 1, label: first, whisk: [1, 0, 0, 0, 0], full: 0, splash: "title", arrows: 1, slide: slideFor(first) });
     layout(); announce(first); rest(); bringIn(first);
   });
 })();
