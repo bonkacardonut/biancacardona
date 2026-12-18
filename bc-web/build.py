@@ -73,6 +73,7 @@ def page(title, prefix, main):
       <a href="{prefix}projects.html">projects</a>
       <a href="{prefix}blog/" aria-current="page">blog</a>
       <a href="{prefix}hobbies.html">hobbies</a>
+      <a href="{prefix}graphics.html">graphics</a>
     </nav>
   </header>
 {main}

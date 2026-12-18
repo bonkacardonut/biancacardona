@@ -5,8 +5,8 @@
 //
 // Intro: the whisk whisks faster and faster, the matcha swirls round, then it bursts out with the
 // greeting and the whisk lands beside the bowl.
-// Projects / blog: the matcha drops back in, the whisk lands in the bowl, the bowl moves to the left
-// and is whisked again into that page's name. The real page (projects.html, blog/) shows beside it.
+// Projects / blog / graphics: the matcha drops back in, the whisk lands in the bowl, the bowl moves to the left
+// and is whisked again into that page's name. The real page (projects.html, blog/, graphics.html) shows beside it.
 
 (() => {
   // ===== SETTINGS =====
@@ -17,7 +17,7 @@
   const WOBBLE = 2.6;        // how far lines shift in the second frame (drawing is 1920 wide)
   const LETTER_TILT = 0.028; // how much each greeting letter tilts in the second frame
   const CAPTION = ["working at the intersection", "of data, ML, and design"];   // about page; splits here when it needs two lines
-  const BLOG_CAPTION = "i write on certain occasions";   // the projects one is in projects.html
+  const BLOG_CAPTION = "i write on certain occasions";   // the projects and graphics ones are in their own pages
   const ZOOM = 0.86;         // size of the cup, splash and greeting on wide screens (1 = fills the width)
   // caption lettering: font-style, weight, letter spacing, size (compared with the menu's)
   const CAPTION_TYPE = ["normal", 400, "0", 1.3];
@@ -26,14 +26,14 @@
   const SPLASH_DOWN = 0, TEXT_DOWN = 0;   // how far the splash / greeting sit below the concept drawing
 
   // where the whisk lands: middle x, y (in drawing pixels) and tilt
-  const PARKED = { about: [1615, 713, 0], projects: [1240, 738, 0.1], blog: [498, 738, -0.1] };
+  const PARKED = { about: [1615, 713, 0], projects: [1240, 738, 0.1], blog: [498, 738, -0.1], graphics: [1240, 738, 0.1] };
   const BAMBOO = ["#efd09a", "#d5a867", "#a87843"];   // the whisk: light side and tines, shaded side, band
   const GRAIN = [0.68, 0.85];      // how strong its wood grain is, on the handle and on the bristles (0 = none)
   const IN_BOWL = [858, 640];   // the tips of the whisk while it is in the matcha
   const SURFACE = 603;          // the matcha hides the whisk below this line
   const HOLE = [868, 590];      // the middle of the bowl's opening
   const BASE = [860, 905];      // the middle of its foot: it tilts and slides around this point
-  const PAGES = ["about", "projects", "blog"];   // the order the arrows go in
+  const PAGES = ["about", "projects", "blog", "graphics"];   // the order the arrows go in
 
   const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -312,7 +312,7 @@
   }
   // the page's name inside it
   function drawTitle(name, n) {
-    const p = art.labels[name], [k, x, y] = { projects: [430 / p.box.w, 14, -186], blog: [138 / p.box.h, -6, -172] }[name];
+    const p = art.labels[name], [k, x, y] = { projects: [430 / p.box.w, 14, -186], blog: [138 / p.box.h, -6, -172], graphics: [420 / p.box.w, 14, -192] }[name];
     ctx.save();
     const [dx, dy] = bob(HOLE[0] + x, HOLE[1] + y);
     ctx.translate(HOLE[0] + x + dx, HOLE[1] + y + dy); ctx.rotate((name === "blog" ? 0.6 : -0.9) * TILT + (n % 2 ? -0.014 : 0)); ctx.scale(k, k); ctx.translate(-p.box.cx, -p.box.cy);
@@ -800,8 +800,8 @@
     [2, { cup: [0, 0, 0], whisk: [0, 0, 0, 0, 0], flicks: -1, spin: 0.3 }],
   ]);
 
-  // ---------- the projects and blog pages: the real ones, shown without their own nav ----------
-  const SITE = { projects: "projects.html", blog: "blog/" };
+  // ---------- the projects, blog and graphics pages: the real ones, shown without their own nav ----------
+  const SITE = { projects: "projects.html", blog: "blog/", graphics: "graphics.html" };
   const pages = {};
   function dress(f) {
     const d = f.contentDocument;
@@ -810,7 +810,7 @@
     if (!css) { css = d.createElement("style"); css.id = "in-cup"; d.head.append(css); }
     const list = d.querySelector("main.blog > .post-list");
     if (list && !d.querySelector(".blog-intro")) list.before(Object.assign(d.createElement("p"), { className: "blog-intro", textContent: BLOG_CAPTION }));
-    for (const p of d.querySelectorAll("main > .projects-intro, main > .blog-intro")) if (!p.querySelector(".hl")) {
+    for (const p of d.querySelectorAll("main > .projects-intro, main > .blog-intro, main > .graphics-intro")) if (!p.querySelector(".hl")) {
       const hl = d.createElement("span"); hl.className = "hl"; hl.append(...p.childNodes); p.append(hl);
     }
     if (!d.getElementById("caption-font")) d.head.append(Object.assign(d.createElement("link"), { id: "caption-font", rel: "stylesheet", href: document.getElementById("site-font").href }));
@@ -822,15 +822,15 @@
       body { padding-right: ${view.beside ? Math.round(innerWidth * 0.045) : 0}px; }
       body main { padding-top: 26px !important; }
       /* the cup is the title now (still there for screen readers) */
-      main:is(.projects, .blog) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      main:is(.projects, .blog, .graphics) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       /* the caption sits at the top left of the content, lined up with its edge */
-      main[class] > :is(.projects-intro, .blog-intro) { font-size: ${view.beside ? `calc(clamp(13px, ${innerWidth * 0.0138}px, 32px) * ${CAPTION_TYPE[3]})` : `clamp(18px, ${innerWidth * 0.026}px, 28px)`}; line-height: 1.35; text-align: ${view.beside ? "left" : "center"}; margin: 0 0 ${view.beside ? 30 : 34}px ${view.beside ? "0.6em" : 0}; }
+      main[class] > :is(.projects-intro, .blog-intro, .graphics-intro) { font-size: ${view.beside ? `calc(clamp(13px, ${innerWidth * 0.0138}px, 32px) * ${CAPTION_TYPE[3]})` : `clamp(18px, ${innerWidth * 0.026}px, 28px)`}; line-height: 1.35; text-align: ${view.beside ? "left" : "center"}; margin: 0 0 ${view.beside ? 30 : 34}px ${view.beside ? "0.6em" : 0}; }
       ${view.beside ? "main.blog { padding-top: 20vh !important; } .post-list { margin-top: 0; }" : ""}
       @keyframes place { 0% { visibility: visible; transform: rotate(-2.2deg) translate(-9px, 7px); } 50% { visibility: visible; transform: rotate(1deg) translate(3px, -2px); } 100% { visibility: visible; transform: none; } }
-      .wait :is(main > h1, main > p, .project-card, .post-list li), .arrive :is(main > h1, main > p, .project-card, .post-list li) { visibility: hidden; }
-      .arrive :is(main > h1, main > p, .project-card, .post-list li) { animation: place .34s step-end forwards; }
+      .wait :is(main > h1, main > p, .project-card, .graphic, .post-list li), .arrive :is(main > h1, main > p, .project-card, .graphic, .post-list li) { visibility: hidden; }
+      .arrive :is(main > h1, main > p, .project-card, .graphic, .post-list li) { animation: place .34s step-end forwards; }
       .leave main { visibility: hidden; }
-      ${Array.from({ length: 12 }, (_, i) => `.arrive :is(.project-card, .post-list li):nth-child(${i + 1}) { animation-delay: ${0.17 + i * 0.17}s; }`).join("")}
+      ${Array.from({ length: 12 }, (_, i) => `.arrive :is(.project-card, .graphic, .post-list li):nth-child(${i + 1}) { animation-delay: ${0.17 + i * 0.17}s; }`).join("")}
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; visibility: visible !important; } }`;
     for (const a of d.querySelectorAll('a[href^="http"]')) if (a.host !== location.host) { a.target = "_blank"; a.rel = "noopener"; }
   }

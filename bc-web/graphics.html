@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>graphics | bianca cardona</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Graphics page layout. On the home page it shows beside the bowl (bowl-splash.js hides the nav and
+       the h1, and puts the caption in a highlight) */
+    main.graphics { max-width: 1120px; margin: 0 auto; padding: 24px 28px 64px; text-align: center; }
+    .graphics > .graphics-intro { text-align: center; margin: 4px 0 64px; }
+    /* beside the bowl too: caption and poster share one middle line (overrides the left caption from bowl-splash.js) */
+    main.graphics > .graphics-intro { text-align: center !important; margin-left: 0 !important; margin-right: 0 !important; }
+    .graphics-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 44px; align-items: flex-start; }
+    .graphic { margin: 0; width: min(100%, calc((100vh - 230px) * 1106 / 1829)); min-width: min(100%, 260px); }
+    .graphic a { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgb(60 35 30 / .12), 0 8px 24px -10px rgb(60 35 30 / .3); }
+    .graphic img { display: block; width: 100%; height: auto; }
+    .graphic a:focus-visible { outline: 3px solid #7d9a4b; outline-offset: 4px; }
+    .graphic figcaption { margin-top: 14px; color: #725b5b; font-size: clamp(1rem, 1.5vw, 1.3rem); }
+    @media (max-width: 650px) {
+      main.graphics { padding: 20px 16px 48px; }
+      .graphics > .graphics-intro { margin-bottom: 36px; }
+      .graphic { width: min(100%, 420px); }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <span class="logo">B.C.</span>
+    <nav class="nav-links">
+      <a href="index.html">about</a>
+      <a href="projects.html">projects</a>
+      <a href="blog/">blog</a>
+      <a href="hobbies.html">hobbies</a>
+      <a href="graphics.html" aria-current="page">graphics</a>
+    </nav>
+  </header>
+  <main class="graphics">
+    <h1>graphics</h1>
+    <p class="graphics-intro">taking advantage of free adobe illustrator!</p>
+    <section class="graphics-grid" aria-label="Graphics">
+      <!-- add a graphic by copying a figure: the link opens the full-size picture -->
+      <figure class="graphic">
+        <a href="assets/graphics/before-the-coffee-gets-cold.jpg" target="_blank" rel="noopener">
+          <img src="assets/graphics/before-the-coffee-gets-cold-800.jpg" width="800" height="1323"
+               alt="Poster: two white mugs of coffee photographed on a blue cloth above, the same mugs as flat white cut-out shapes on a wooden table below, with coffee beans scattered around and the words “before the coffee gets cold”.">
+        </a>
+        <figcaption>before the coffee gets cold</figcaption>
+      </figure>
+    </section>
+  </main>
+  <script src="cursor-trail.js"></script>
+</body>
+</html>
