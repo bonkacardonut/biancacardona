@@ -173,7 +173,12 @@
     // the ink boils: a new drawing of every line a few times a second
     const noise = document.getElementById("boil-noise");
     let seed = 0;
-    setInterval(() => { if (!still.matches) noise.setAttribute("seed", (seed = (seed + 1) % 3) + 2); }, 170);
+    setInterval(() => {
+      if (still.matches) return;
+      seed = (seed + 1) % 3;
+      noise.setAttribute("seed", seed + 2);
+      if (popup && popup.open) popup.querySelector("#gp-noise").setAttribute("seed", seed + 2);
+    }, 170);
 
     // the line runs through every pin and sags in between
     function drawRope() {
@@ -250,6 +255,97 @@
 
     addEventListener("load", () => { drawRope(); update(); });
     drawRope(); update();
+
+    // ---------- the popup: click a graphic to see it big ----------
+    // On the home page this page sits in a frame under the bowl, so the popup opens in the home page
+    // itself and covers the whole window. Arrows (or ← →) go through the graphics; Esc, × or a click
+    // outside closes it. The link still opens the full-size picture in a new tab with ⌘/ctrl-click.
+    const host = (() => { try { return window.frameElement ? parent.document : document; } catch { return document; } })();
+    const POPUP_CSS = `
+      dialog.gp { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden;
+        font-family: "Helvetica Neue", "Inter Tight", Helvetica, Arial, system-ui, sans-serif; }
+      dialog.gp[open] { display: grid; place-items: center; }
+      dialog.gp::backdrop { background: rgb(35 21 22 / .62); }
+      .gp-fig { margin: 0; display: grid; justify-items: center; gap: 16px; pointer-events: none; }
+      .gp-fig > * { pointer-events: auto; }
+      .gp-fig img { display: block; width: auto; height: auto; max-width: min(84vw, 980px); max-height: calc(100dvh - 140px); border-radius: 3px;
+        box-shadow: 0 2px 4px rgb(0 0 0 / .2), 0 24px 60px -20px rgb(0 0 0 / .55); }
+      .gp-fig.cutout img { border-radius: 0; box-shadow: none; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)) drop-shadow(0 20px 30px rgb(0 0 0 / .35)); }
+      .gp-cap { color: #563e3e; background: #fffdf9; border-radius: 999px; padding: 4px 14px; font-size: clamp(15px, 1.3vw, 19px); white-space: nowrap; }
+      .gp-cap a { color: inherit; margin-left: .7em; font-size: .85em; color: #7d5252; text-underline-offset: .2em; }
+      .gp-btn { all: unset; position: fixed; cursor: pointer; color: #fffdf9; display: grid; place-items: center; border-radius: 10px; }
+      .gp-btn:hover { color: #f3d9c4; }
+      .gp-btn:focus-visible { outline: 3px solid #b7cd86; outline-offset: 3px; }
+      .gp-btn[hidden] { display: none; }
+      .gp-btn svg { overflow: visible; filter: url(#gp-boil); }
+      .gp-close { top: max(14px, 2vh); right: max(14px, 2vw); width: 52px; height: 52px; }
+      .gp-close svg { width: 34px; height: 34px; }
+      .gp-prev, .gp-next { top: 50%; translate: 0 -50%; width: 76px; height: 60px; }
+      .gp-prev { left: max(8px, 2vw); } .gp-next { right: max(8px, 2vw); }
+      .gp-prev svg, .gp-next svg { width: 64px; height: 34px; }
+      .gp-prev svg { transform: scaleX(-1); }
+      @keyframes gp-in { 0% { transform: rotate(-2.2deg) translate(-9px, 7px) scale(.97); } 50% { transform: rotate(1deg) translate(3px, -2px); } 100% { transform: none; } }
+      dialog.gp[open] .gp-fig { animation: gp-in .34s step-end; }
+      @media (max-width: 650px) {
+        .gp-fig img { max-width: 92vw; max-height: calc(100dvh - 190px); }
+        .gp-prev, .gp-next { top: auto; bottom: max(14px, 3vh); translate: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { dialog.gp[open] .gp-fig { animation: none; } }`;
+    const POPUP_HTML = `
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+        <filter id="gp-boil" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence id="gp-noise" type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="2" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <symbol id="gp-arrow" viewBox="0 0 64 34"><path d="M6 18 C20 16 36 17 54 16.5 M44 7 C48 10 52 13 56 16.5 C52 19.5 48 23 43.5 27" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="gp-x" viewBox="0 0 34 34"><path d="M6 5.5 C13 12 21 21 28.5 28.8 M28 6 C21 12.5 13.5 20.5 5.5 28.5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></symbol>
+      </defs></svg>
+      <figure class="gp-fig"><img alt=""><figcaption class="gp-cap"><span class="gp-title"></span><a class="gp-full" target="_blank" rel="noopener">full size ↗</a></figcaption></figure>
+      <button class="gp-btn gp-close" type="button" aria-label="Close"><svg><use href="#gp-x"/></svg></button>
+      <button class="gp-btn gp-prev" type="button" aria-label="Previous graphic"><svg><use href="#gp-arrow"/></svg></button>
+      <button class="gp-btn gp-next" type="button" aria-label="Next graphic"><svg><use href="#gp-arrow"/></svg></button>`;
+    let popup = null, at = 0, opener = null;
+    function makePopup() {
+      host.getElementById("graphic-popup")?.remove();   // left by an earlier load of this page
+      if (!host.getElementById("graphic-popup-style")) host.head.append(Object.assign(host.createElement("style"), { id: "graphic-popup-style", textContent: POPUP_CSS }));
+      const d = host.createElement("dialog");
+      d.id = "graphic-popup"; d.className = "gp"; d.setAttribute("aria-label", "Graphic"); d.innerHTML = POPUP_HTML;
+      host.body.append(d);
+      d.querySelector(".gp-close").onclick = () => d.close();
+      d.querySelector(".gp-prev").onclick = () => show(at - 1);
+      d.querySelector(".gp-next").onclick = () => show(at + 1);
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });   // a click on the dark around it
+      d.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); show(at + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); show(at - 1); }
+      });
+      d.addEventListener("close", () => { if (opener && opener.isConnected) opener.focus({ preventScroll: true }); });
+      return d;
+    }
+    function show(i) {
+      at = (i + items.length) % items.length;
+      const g = items[at], a = g.querySelector("a"), small = g.querySelector("img"), img = popup.querySelector(".gp-fig img");
+      popup.querySelector(".gp-fig").classList.toggle("cutout", g.classList.contains("cutout"));
+      img.src = small.currentSrc || small.src; img.alt = small.alt;   // the one already loaded, then the full size
+      const big = new Image(); big.onload = () => { if (items[at] === g) img.src = big.src; }; big.src = a.href;
+      popup.querySelector(".gp-title").textContent = g.querySelector("figcaption").textContent;
+      popup.querySelector(".gp-full").href = a.href;
+      const fig = popup.querySelector(".gp-fig"); fig.style.animation = "none"; void fig.offsetWidth; fig.style.animation = "";   // the little shuffle again
+      line.scrollTo({ left: Math.max(0, g.offsetLeft - edge()), behavior: "auto" });   // the line follows along underneath
+    }
+    function open(i, from) {
+      if (!popup || !popup.isConnected) popup = makePopup();
+      opener = from; show(i);
+      if (!popup.open) popup.showModal();
+      popup.querySelector(".gp-close").focus();
+    }
+    items.forEach((g, i) => g.querySelector("a").addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // new tab, as before
+      e.preventDefault(); open(i, e.currentTarget);
+    }));
+    // leaving the page (or the home page moving on to another one) closes it
+    addEventListener("pagehide", () => popup?.close());
+    if (host !== document) host.defaultView.addEventListener("hashchange", () => popup?.close());
   })();
   </script>
   <script src="cursor-trail.js"></script>
