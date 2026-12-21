@@ -12,34 +12,94 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <style>
-    /* Graphics page layout. On the home page it shows beside the bowl (bowl-splash.js hides the nav and
-       the h1, and puts the caption in a highlight) */
-    main.graphics { max-width: 1120px; margin: 0 auto; padding: 24px 28px 64px; text-align: center; }
-    .graphics > .graphics-intro { text-align: center; margin: 4px 0 64px; }
-    .graphics-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 44px; align-items: flex-start; }
-    .graphic { margin: 0; width: min(100%, calc((100vh - 230px) * 1106 / 1829)); min-width: min(100%, 260px); }
-    .graphic a { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgb(60 35 30 / .12), 0 8px 24px -10px rgb(60 35 30 / .3); }
-    .graphic img { display: block; width: 100%; height: auto; }
-    /* cut-out graphics (transparent around the shape): the shadow follows the shape, not a box */
-    .graphic.cutout a { box-shadow: none; border-radius: 0; overflow: visible; }
-    .graphic.cutout img { filter: drop-shadow(0 1px 1px rgb(60 35 30 / .14)) drop-shadow(0 8px 14px rgb(60 35 30 / .2)); }
-    .graphic a:focus-visible { outline: 3px solid #7d9a4b; outline-offset: 4px; }
-    .graphic figcaption { display: flex; justify-content: center; white-space: nowrap; margin-top: 14px; color: #725b5b; font-size: clamp(1rem, 1.5vw, 1.3rem); }
-    /* beside the bowl (wide windows): caption and poster as one snug group, right next to the bowl,
-       the caption lined up with the poster's left edge */
+    /* Graphics page: every graphic pegged to one clothesline that scrolls sideways. On the home page it
+       shows beside the bowl (bowl-splash.js hides the nav and the h1, and puts the caption in a highlight).
+       The pins, line and arrows are drawn in ink #231516 that "boils" like the bowl (the script below). */
+    main.graphics { padding: 24px 0 40px; text-align: center; }
+    .graphics > .graphics-intro { text-align: center; margin: 4px 0 18px; }
     @media (min-width: 900px) {
-      main.graphics { width: fit-content; margin: 0 0 0 1vw; padding-right: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
-      .graphics-grid { justify-content: flex-start; }
-      .graphic { text-align: center; }
+      main.graphics { text-align: left; }
+      main.graphics > h1, .graphics > .graphics-intro { margin-left: calc(1vw + 28px); text-align: left; }
+    }
+
+    /* the line: scrolls sideways; fades out at the edges so it's clear there's more */
+    .graphics-line { position: relative; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scroll-padding-left: max(var(--edge), 80px);
+      scrollbar-width: none; padding: 34px 0 10px; cursor: grab; outline: none; --edge: max(16px, calc(1vw + 28px));
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 70px), transparent);
+              mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 70px), transparent); }
+    .graphics-line::-webkit-scrollbar { display: none; }
+    .graphics-line.dragging { cursor: grabbing; scroll-snap-type: none; }
+    .graphics-line:focus-visible { box-shadow: inset 0 0 0 3px #7d9a4b; border-radius: 8px; }
+    /* centred when everything fits; otherwise it starts at the left and scrolls */
+    .line-track { position: relative; display: flex; align-items: flex-start; gap: clamp(44px, 5vw, 90px); padding: 0 max(var(--edge), 80px); width: max-content; margin-inline: auto; }
+    .rope { position: absolute; left: 0; top: 0; height: 70px; pointer-events: none; overflow: visible; }
+    .rope path { fill: none; stroke: #231516; stroke-width: 5.4; stroke-linecap: round; }
+
+    /* one graphic on the line. Its width keeps the tallest poster inside the window */
+    .graphic { position: relative; flex: none; margin: 0; scroll-snap-align: start; padding-top: 22px;
+      width: max(200px, min(380px, 72vw, calc((100vh - 370px) / var(--ratio)))); }
+    .graphic .swing { position: relative; transform-origin: 50% -22px; animation: sway 6s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+    .graphic:hover .swing { animation-duration: 2.4s; }
+    @keyframes sway { 0%, 100% { transform: rotate(calc(var(--tilt, 0deg) - 0.8deg)); } 50% { transform: rotate(calc(var(--tilt, 0deg) + 0.8deg)); } }
+    .graphic .pin { position: absolute; top: -34px; width: 26px; height: 74px; z-index: 2; pointer-events: none; }
+    .graphic .pin.l { left: 18%; } .graphic .pin.r { right: 18%; }
+    .graphic.cutout .pin.l { left: calc(50% - 13px); } .graphic.cutout .pin.r { display: none; }
+    .graphic a { display: block; border-radius: 3px; box-shadow: 0 1px 2px rgb(60 35 30 / .14), 0 10px 24px -10px rgb(60 35 30 / .35); }
+    .graphic img { display: block; width: 100%; height: auto; border-radius: inherit; -webkit-user-drag: none; user-select: none; }
+    /* cut-out graphics (transparent around the shape): the shadow follows the shape, not a box */
+    .graphic.cutout a { box-shadow: none; border-radius: 0; }
+    .graphic.cutout img { filter: drop-shadow(0 1px 1px rgb(60 35 30 / .16)) drop-shadow(0 9px 14px rgb(60 35 30 / .22)); }
+    .graphic a:focus-visible { outline: 3px solid #7d9a4b; outline-offset: 4px; }
+    .graphic figcaption { display: flex; justify-content: center; white-space: nowrap; margin-top: 16px; color: #725b5b; font-size: clamp(1rem, 1.3vw, 1.2rem); }
+
+    /* hand-drawn arrows under the line, like the bowl's */
+    .line-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 6px; }
+    .line-nav.idle { visibility: hidden; }   /* everything fits: nothing to scroll */
+    .line-nav .count { min-width: 3.2em; text-align: center; font-size: 15px; color: #725b5b; font-variant-numeric: tabular-nums; }
+    .line-arrow { all: unset; cursor: pointer; width: 60px; height: 32px; color: #231516; display: inline-grid; place-items: center; }
+    .line-arrow svg { width: 60px; height: 32px; overflow: visible; }
+    .line-arrow:hover { color: #75595a; }
+    .line-arrow:focus-visible { outline: 3px solid #7d9a4b; outline-offset: 3px; border-radius: 6px; }
+    .line-arrow[disabled] { opacity: .25; cursor: default; }
+    .inked { filter: url(#boil); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .graphic .swing { animation: none; transform: rotate(var(--tilt, 0deg)); }
     }
     @media (max-width: 650px) {
-      main.graphics { padding: 20px 16px 48px; }
-      .graphics > .graphics-intro { margin-bottom: 36px; }
-      .graphic { width: min(100%, 420px); }
+      main.graphics { padding: 20px 0 36px; }
+      .graphic { width: max(200px, min(320px, 74vw, calc((100vh - 300px) / var(--ratio)))); }
     }
   </style>
 </head>
 <body>
+  <!-- the drawings: ink that boils, the wooden pin and the arrow -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="boil" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence id="boil-noise" type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="2" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="wood" patternUnits="userSpaceOnUse" width="60" height="120">
+        <rect width="60" height="120" fill="#efd09a"/>
+        <path d="M6 0 C9 30 3 60 7 120 M19 0 C16 40 22 80 18 120 M33 0 C36 30 30 70 34 120 M47 0 C44 40 50 80 46 120" stroke="#d5a867" stroke-width="1.4" fill="none" opacity=".8"/>
+        <path d="M12 0 C14 50 10 80 13 120 M40 0 C38 40 42 90 39 120" stroke="#a87843" stroke-width=".8" fill="none" opacity=".5"/>
+      </pattern>
+      <symbol id="pin" viewBox="0 0 26 74">
+        <path d="M3.5 2 C3 20 4 46 6 71 L12.5 71 C12 46 12.4 20 12 2 Z" fill="url(#wood)"/>
+        <path d="M14 2 C13.6 20 14 46 13.6 71 L20 71 C22 46 23 20 22.5 2 Z" fill="url(#wood)"/>
+        <path d="M14 3 C14 22 14.2 46 13.8 70 L19 70 C20.8 46 21.6 22 21.3 3 Z" fill="#d5a867" opacity=".45"/>
+        <path d="M3.5 2 C3 20 4 46 6 71 L12.5 71 C12 46 12.4 20 12 2 Z M14 2 C13.6 20 14 46 13.6 71 L20 71 C22 46 23 20 22.5 2 Z" fill="none" stroke="#231516" stroke-width="3.8" stroke-linejoin="round"/>
+        <path d="M1.5 27 C7 23.5 19 23.5 24.5 27 M1.8 31.5 C8 28 18 28 24.2 31.5" fill="none" stroke="#6f6a66" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M1.5 27 C7 23.5 19 23.5 24.5 27 M1.8 31.5 C8 28 18 28 24.2 31.5" fill="none" stroke="#231516" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M8 40 C8.5 50 8.5 58 9 66" stroke="#a87843" stroke-width=".9" fill="none"/>
+      </symbol>
+      <symbol id="arrow-r" viewBox="0 0 64 34">
+        <path d="M6 18 C20 16 36 17 54 16.5 M44 7 C48 10 52 13 56 16.5 C52 19.5 48 23 43.5 27" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <header class="nav">
     <span class="logo">B.C.</span>
     <nav class="nav-links">
@@ -53,31 +113,145 @@
   <main class="graphics">
     <h1>graphics</h1>
     <p class="graphics-intro">tidbits of trying new tools</p>
-    <section class="graphics-grid" aria-label="Graphics">
-      <!-- add a graphic by copying a figure: the link opens the full-size picture -->
-      <figure class="graphic">
-        <a href="assets/graphics/awesome-to-the-core.jpg" target="_blank" rel="noopener">
-          <img src="assets/graphics/awesome-to-the-core-800.jpg" width="800" height="1067"
-               alt="Poster: a halftone green apple with a see-through pale yellow band across its middle reading “awesome”, red hand-lettered “you are to the core” around it, farmers-market lines at the top and bottom, all inside a green hand-drawn swirl border.">
-        </a>
-        <figcaption>awesome2thecore • 12.21.26</figcaption>
-      </figure>
-      <figure class="graphic cutout">
-        <a href="assets/graphics/doily-sf.webp" target="_blank" rel="noopener">
-          <img src="assets/graphics/doily-sf-800.webp" width="800" height="781"
-               alt="A round paper lace doily with an “I ♥ SF #PIER39” sign photo showing through it, cut out along the doily’s scalloped edge.">
-        </a>
-        <figcaption>doily+sf=&lt;3 • 12.21.26</figcaption>
-      </figure>
-      <figure class="graphic">
-        <a href="assets/graphics/before-the-coffee-gets-cold.jpg" target="_blank" rel="noopener">
-          <img src="assets/graphics/before-the-coffee-gets-cold-800.jpg" width="800" height="1323"
-               alt="Poster: two white mugs of coffee photographed on a blue cloth above, the same mugs as flat white cut-out shapes on a wooden table below, with coffee beans scattered around and the words “before the coffee gets cold”.">
-        </a>
-        <figcaption>before the coffee gets cold • 12.17.26</figcaption>
-      </figure>
+    <section class="graphics-line" id="line" tabindex="0" aria-label="Graphics on a clothesline: scroll sideways or use the arrows">
+      <div class="line-track" id="line-track">
+        <svg class="rope inked" id="rope" aria-hidden="true"><path id="rope-path"/></svg>
+        <!-- add a graphic by copying a figure. --ratio is its height ÷ width (the doily is a little
+             bigger on purpose); cutout = transparent around the shape, held by one pin.
+             The link opens the full-size picture. -->
+        <figure class="graphic" style="--ratio: 1.334">
+          <div class="swing">
+            <svg class="pin l inked" aria-hidden="true"><use href="#pin"/></svg><svg class="pin r inked" aria-hidden="true"><use href="#pin"/></svg>
+            <a href="assets/graphics/awesome-to-the-core.jpg" target="_blank" rel="noopener">
+              <img src="assets/graphics/awesome-to-the-core-800.jpg" width="800" height="1067" draggable="false"
+                   alt="Poster: a halftone green apple with a see-through pale yellow band across its middle reading “awesome”, red hand-lettered “you are to the core” around it, farmers-market lines at the top and bottom, all inside a green hand-drawn swirl border.">
+            </a>
+            <figcaption>awesome2thecore • 12.21.26</figcaption>
+          </div>
+        </figure>
+        <figure class="graphic cutout" style="--ratio: 1.1">
+          <div class="swing">
+            <svg class="pin l inked" aria-hidden="true"><use href="#pin"/></svg><svg class="pin r inked" aria-hidden="true"><use href="#pin"/></svg>
+            <a href="assets/graphics/doily-sf.webp" target="_blank" rel="noopener">
+              <img src="assets/graphics/doily-sf-800.webp" width="800" height="781" draggable="false"
+                   alt="A round paper lace doily with an “I ♥ SF #PIER39” sign photo showing through it, cut out along the doily’s scalloped edge.">
+            </a>
+            <figcaption>doily+sf=&lt;3 • 12.21.26</figcaption>
+          </div>
+        </figure>
+        <figure class="graphic" style="--ratio: 1.654">
+          <div class="swing">
+            <svg class="pin l inked" aria-hidden="true"><use href="#pin"/></svg><svg class="pin r inked" aria-hidden="true"><use href="#pin"/></svg>
+            <a href="assets/graphics/before-the-coffee-gets-cold.jpg" target="_blank" rel="noopener">
+              <img src="assets/graphics/before-the-coffee-gets-cold-800.jpg" width="800" height="1323" draggable="false"
+                   alt="Poster: two white mugs of coffee photographed on a blue cloth above, the same mugs as flat white cut-out shapes on a wooden table below, with coffee beans scattered around and the words “before the coffee gets cold”.">
+            </a>
+            <figcaption>before the coffee gets cold • 12.17.26</figcaption>
+          </div>
+        </figure>
+      </div>
     </section>
+    <div class="line-nav">
+      <button class="line-arrow" id="line-prev" type="button" aria-label="Previous graphic"><svg class="inked" style="transform: scaleX(-1)"><use href="#arrow-r"/></svg></button>
+      <span class="count" id="line-count" aria-live="polite"></span>
+      <button class="line-arrow" id="line-next" type="button" aria-label="Next graphic"><svg class="inked"><use href="#arrow-r"/></svg></button>
+    </div>
   </main>
+  <script>
+  (() => {
+    const line = document.getElementById("line"), track = document.getElementById("line-track");
+    const items = [...track.querySelectorAll(".graphic")];
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+    // every graphic hangs a little crooked, and they don't all sway in step
+    items.forEach((g, i) => {
+      const r = (k) => { const x = Math.sin(i * 91.7 + k * 13.1) * 43758.5; return x - Math.floor(x); };
+      g.style.setProperty("--tilt", ((r(2) - 0.5) * 3.2).toFixed(2) + "deg");
+      g.style.setProperty("--delay", (-r(3) * 6).toFixed(2) + "s");
+    });
+
+    // the ink boils: a new drawing of every line a few times a second
+    const noise = document.getElementById("boil-noise");
+    let seed = 0;
+    setInterval(() => { if (!still.matches) noise.setAttribute("seed", (seed = (seed + 1) % 3) + 2); }, 170);
+
+    // the line runs through every pin and sags in between
+    function drawRope() {
+      const W = track.scrollWidth, pts = [[0, 12]];
+      // where the pins are (as in the CSS: 18% in from each side, or one in the middle for a cut-out);
+      // worked out from the layout, so the sway doesn't move the line
+      items.forEach((g) => {
+        const w = g.offsetWidth, x = g.offsetLeft;
+        const at = g.classList.contains("cutout") ? [w / 2] : [w * 0.18 + 13, w - w * 0.18 - 13];
+        at.forEach((dx) => pts.push([x + dx, 22]));
+      });
+      pts.push([W, 10]);
+      let d = `M${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], sag = Math.min(26, (x1 - x0) * 0.06);
+        d += ` C${x0 + (x1 - x0) * 0.3} ${y0 + sag} ${x0 + (x1 - x0) * 0.7} ${y1 + sag} ${x1} ${y1}`;
+      }
+      const rope = document.getElementById("rope");
+      rope.setAttribute("viewBox", `0 0 ${W} 70`); rope.style.width = W + "px";
+      document.getElementById("rope-path").setAttribute("d", d);
+    }
+    new ResizeObserver(drawRope).observe(track);
+
+    // which graphic is first in view: for the counter and the arrows
+    const edge = () => parseFloat(getComputedStyle(line).scrollPaddingLeft) || 0;
+    const current = () => {
+      let best = 0, d = Infinity;
+      items.forEach((g, i) => { const dd = Math.abs(g.offsetLeft - edge() - line.scrollLeft); if (dd < d) { d = dd; best = i; } });
+      const atEnd = line.scrollLeft > 4 && line.scrollLeft + line.clientWidth >= line.scrollWidth - 4;
+      return atEnd ? items.length - 1 : best;
+    };
+    const count = document.getElementById("line-count"), prev = document.getElementById("line-prev"), next = document.getElementById("line-next");
+    const update = () => {
+      const i = current(), atEnd = line.scrollLeft + line.clientWidth >= line.scrollWidth - 4;
+      count.textContent = `${i + 1} / ${items.length}`;
+      prev.disabled = line.scrollLeft <= 4; next.disabled = atEnd;
+      prev.closest(".line-nav").classList.toggle("idle", line.scrollWidth <= line.clientWidth + 4);
+    };
+    const go = (i) => { const g = items[Math.max(0, Math.min(items.length - 1, i))]; line.scrollTo({ left: g.offsetLeft - edge(), behavior: still.matches ? "auto" : "smooth" }); };
+    prev.onclick = () => go(current() - 1);
+    next.onclick = () => go(current() + 1);
+    line.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(line);
+    line.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(current() + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(current() - 1); }
+    });
+
+    // a mouse wheel scrolls the line sideways (until the end, then the page scrolls as usual)
+    line.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = line.scrollWidth - line.clientWidth, to = line.scrollLeft + e.deltaY;
+      if ((e.deltaY < 0 && line.scrollLeft <= 0) || (e.deltaY > 0 && line.scrollLeft >= max - 1)) return;
+      line.scrollLeft = Math.max(0, Math.min(max, to)); e.preventDefault();
+    }, { passive: false });
+
+    // drag with the mouse to pull the line along (a click without dragging still opens the graphic)
+    let drag = null;
+    line.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, left: line.scrollLeft, moved: false }; });
+    addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 5) { drag.moved = true; line.classList.add("dragging"); }
+      if (drag.moved) line.scrollLeft = drag.left - dx;
+    });
+    addEventListener("pointerup", () => {
+      if (drag && drag.moved) {
+        const stop = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+        line.addEventListener("click", stop, { capture: true, once: true });
+        setTimeout(() => line.removeEventListener("click", stop, { capture: true }), 0);
+      }
+      drag = null; line.classList.remove("dragging");
+    });
+
+    addEventListener("load", () => { drawRope(); update(); });
+    drawRope(); update();
+  })();
+  </script>
   <script src="cursor-trail.js"></script>
 </body>
 </html>

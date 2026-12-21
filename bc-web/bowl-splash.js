@@ -34,6 +34,7 @@
   const HOLE = [868, 590];      // the middle of the bowl's opening
   const BASE = [860, 905];      // the middle of its foot: it tilts and slides around this point
   const PAGES = ["about", "projects", "blog", "graphics"];   // the order the arrows go in
+  const STACKED = ["graphics"];   // on desktop these pages have the bowl on top and the page underneath (the others: side by side)
 
   const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -193,18 +194,28 @@
     view.cornerArrows = beside ? [[mid - 95 * s, base + 40], [mid + 95 * s, base + 40]] : [[mid - Math.max(44, 130 * s), base + 18], [mid + Math.max(44, 130 * s), base + 18]];
     view.cornerArrowSize = beside ? Math.max(0.45, s * 0.8) : 0.37;
     view.beside = beside;
-    frame.style.top = (beside ? navEnd + 8 : base + 36) + "px";
+    // the STACKED pages on desktop: a smaller bowl in the middle at the top, the page underneath it
+    const ss = beside ? Math.min((H - navEnd) * 0.31 / 700, 0.42) : s, smid = beside ? W / 2 : mid;
+    view.cornerS = beside ? place(ss, smid - 870 * ss, navEnd + 4 - 225 * ss) : view.corner;
+    const sbase = view.cornerS.y + 925 * ss;
+    view.cornerArrowsS = beside ? [[smid - Math.max(44, 130 * ss), sbase + 18], [smid + Math.max(44, 130 * ss), sbase + 18]] : view.cornerArrows;
+    view.cornerArrowSizeS = beside ? Math.max(0.37, ss * 0.8) : view.cornerArrowSize;
+    view.frameTop = [beside ? navEnd + 8 : base + 36, beside ? sbase + 30 : base + 36];
+    placeFrame(next ?? here);
     view.gutter = beside ? Math.round(mid + 420 * s + W * 0.014) : 0;
     view.groupLeft = mid - 420 * s;   // left edge of bowl + splash + whisk
     for (const f of frame.children) dress(f);
-    if (scene.away && !busy) scene.slide = slideFor(here);   // e.g. a window made narrower: no sliding when stacked
+    if (scene.away && !busy) { scene.slide = slideFor(here); scene.stack = stackFor(here); }   // e.g. a window made narrower: no sliding when stacked
     placeLinks();
   }
-  const corner = () => ({ ...view.corner, x: view.corner.x + scene.slide });
+  const mix = (a, b, k) => a + (b - a) * k;
+  const corner = () => { const a = view.corner, b = view.cornerS, k = scene.stack; return { s: mix(a.s, b.s, k), x: mix(a.x, b.x, k) + scene.slide, y: mix(a.y, b.y, k) }; };
+  const stackFor = (name) => (view.beside && STACKED.includes(name) ? 1 : 0);
+  const placeFrame = (name) => { frame.style.top = view.frameTop[stackFor(name)] + "px"; };
   const CUP = { x: 640, y: 516, w: 416, h: 392 };   // the bowl in the drawing (its clickable area)
   const arrowSpot = (i) => {
     const p = i ? art.arrowR : art.arrowL, v = view.stage;
-    if (scene.away) return { x: view.cornerArrows[i][0] + scene.slide, y: view.cornerArrows[i][1], s: view.cornerArrowSize };
+    if (scene.away) { const a = view.cornerArrows[i], b = view.cornerArrowsS[i], k = scene.stack; return { x: mix(a[0], b[0], k) + scene.slide, y: mix(a[1], b[1], k), s: mix(view.cornerArrowSize, view.cornerArrowSizeS, k) }; }
     return { x: v.x + p.box.cx * v.s, y: v.y + p.box.cy * v.s, s: v.s };
   };
   function placeLinks() {
@@ -664,6 +675,7 @@
     arrows: 0,
     label: "about",
     slide: 0,        // pixels the parked bowl moves right (graphics page: bowl and poster centred together)
+    stack: 0,        // 0 = parked bowl beside the page, 1 = on top of it (the STACKED pages on desktop)
     moving: false,
   };
   // The "what i'm up to" label: its frame and lettering are one drawing (NOTE_ART). It is scaled to the
@@ -817,19 +829,22 @@
     for (const p of d.querySelectorAll("main > .projects-intro, main > .blog-intro, main > .graphics-intro")) if (!p.querySelector(".hl")) {
       const hl = d.createElement("span"); hl.className = "hl"; hl.append(...p.childNodes); p.append(hl);
     }
+    const bs = view.beside && !STACKED.includes(f.title);   // this page beside the bowl (or underneath it)
     if (!d.getElementById("caption-font")) d.head.append(Object.assign(d.createElement("link"), { id: "caption-font", rel: "stylesheet", href: document.getElementById("site-font").href }));
     css.textContent = `
       ${HIGHLIGHT}
       html, body { background: transparent !important; }
       header.nav, footer, .contact { display: none !important; }
-      body { padding: 0 ${view.gutter + (f.title === "graphics" ? slideFor("graphics") : 0)}px; }
-      body { padding-right: ${view.beside ? Math.round(innerWidth * 0.045) : 0}px; }
+      body { padding: 0 ${bs ? view.gutter + (f.title === "graphics" ? slideFor("graphics") : 0) : 0}px; }
+      body { padding-right: ${bs ? Math.round(innerWidth * 0.045) : 0}px; }
       body main { padding-top: 26px !important; }
       /* the cup is the title now (still there for screen readers) */
       main:is(.projects, .blog, .graphics) > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       /* the caption sits at the top left of the content, lined up with its edge */
-      main[class] > :is(.projects-intro, .blog-intro, .graphics-intro) { font-size: ${view.beside ? `calc(clamp(13px, ${innerWidth * 0.0138}px, 32px) * ${CAPTION_TYPE[3]})` : `clamp(18px, ${innerWidth * 0.026}px, 28px)`}; line-height: 1.35; text-align: ${view.beside ? "left" : "center"}; margin: 0 0 ${view.beside ? 30 : 34}px ${view.beside ? "0.6em" : 0}; }
-      ${view.beside ? "main.blog { padding-top: 20vh !important; } .post-list { margin-top: 0; }" : ""}
+      main[class] > :is(.projects-intro, .blog-intro, .graphics-intro) { font-size: ${view.beside ? `calc(clamp(13px, ${innerWidth * 0.0138}px, 32px) * ${CAPTION_TYPE[3]})` : `clamp(18px, ${innerWidth * 0.026}px, 28px)`}; line-height: 1.35; text-align: ${bs ? "left" : "center"}; margin: 0 0 ${bs ? 30 : view.beside ? 16 : 34}px ${bs ? "0.6em" : 0}; }
+      ${!bs && view.beside ? "body main { padding-top: 4px !important; }" : ""}
+      ${!bs && view.beside && f.title === "graphics" ? ".graphic { width: max(150px, min(380px, calc((100vh - 200px) / var(--ratio)))); }" : ""}
+      ${bs ? "main.blog { padding-top: 20vh !important; } .post-list { margin-top: 0; }" : ""}
       @keyframes place { 0% { visibility: visible; transform: rotate(-2.2deg) translate(-9px, 7px); } 50% { visibility: visible; transform: rotate(1deg) translate(3px, -2px); } 100% { visibility: visible; transform: none; } }
       .wait :is(main > h1, main > p, .project-card, .graphic, .post-list li), .arrive :is(main > h1, main > p, .project-card, .graphic, .post-list li) { visibility: hidden; }
       .arrive :is(main > h1, main > p, .project-card, .graphic, .post-list li) { animation: place .34s step-end forwards; }
@@ -837,15 +852,15 @@
       ${Array.from({ length: 12 }, (_, i) => `.arrive :is(.project-card, .graphic, .post-list li):nth-child(${i + 1}) { animation-delay: ${0.17 + i * 0.17}s; }`).join("")}
       @media (prefers-reduced-motion: reduce) { * { animation: none !important; visibility: visible !important; } }`;
     for (const a of d.querySelectorAll('a[href^="http"]')) if (a.host !== location.host) { a.target = "_blank"; a.rel = "noopener"; }
-    if (f.title === "graphics" && view.beside) {   // how wide the caption and poster are, then centre them with the bowl
+    if (f.title === "graphics" && bs) {   // how wide the caption and poster are, then centre them with the bowl
       const m = d.querySelector("main"), was = slides.graphics;
-      if (m) {   // the caption on one line, the poster and its title: the widest of them, measured so that sliding (which narrows the page) can't feed back into it
+      if (m) {   // the caption on one line, the poster and its title, and the clothesline (as long as all its graphics, so it gets the whole width): the widest of them, measured so that sliding (which narrows the page) can't feed back into it
         const hid = f.hidden, vis = f.style.visibility;   // still hidden while it loads: show it for this moment only, invisibly
         if (hid) { f.style.visibility = "hidden"; f.hidden = false; }
         const cap = m.querySelector(".graphics-intro"), keep = cap ? cap.style.whiteSpace : "";
         if (cap) cap.style.whiteSpace = "nowrap";
         const wide = (el) => Math.max(el.getBoundingClientRect().width, el.scrollWidth);
-        const parts = [...m.querySelectorAll(".graphics-intro .hl, .graphic, .graphic figcaption")].map(wide);
+        const parts = [...m.querySelectorAll(".graphics-intro .hl, .graphic, .graphic figcaption, .graphics-line")].map(wide);
         if (cap) cap.style.whiteSpace = keep;
         if (hid) { f.hidden = true; f.style.visibility = vis; }
         const w = Math.max(0, ...parts) + parseFloat(d.defaultView.getComputedStyle(m).paddingLeft) + 20;
@@ -858,7 +873,7 @@
     }
   }
   const slides = {};   // graphics: measured in dress()
-  const slideFor = (name) => (view.beside && slides[name]) || 0;
+  const slideFor = (name) => (view.beside && !STACKED.includes(name) && slides[name]) || 0;
   function page(name) {
     if (pages[name]) return pages[name];
     const f = document.createElement("iframe");
@@ -877,6 +892,7 @@
   async function bringIn(name) {
     const { f, ready } = page(name);
     await ready;
+    placeFrame(name); dress(f);
     pageClass(f, "wait"); f.hidden = false;
     await new Promise(requestAnimationFrame);
     pageClass(f, "arrive");
@@ -953,13 +969,16 @@
         scene.moving = true; scene.drops = -1; scene.flicks = -1;
         if (here === "about") {
           if (scene.splash) await show(CLOSE); else Object.assign(scene, still0);
-          scene.slide = slideFor(want);
+          scene.slide = slideFor(want); scene.stack = stackFor(want);
           await show(MOVE(1, want));
         } else {
           sendBack(here);
           await show(CLOSE_TITLE);
-          if (want === "about") { await show(MOVE(0, want)); scene.slide = 0; }
-          else { const from = scene.slide, to = slideFor(want); await show([[2, { label: want, cup: [0, 0, 0.04], slide: from + (to - from) * 0.55 }], [2, { cup: [0, 0, 0], slide: to }]]); }
+          if (want === "about") { await show(MOVE(0, want)); scene.slide = 0; scene.stack = 0; }
+          else {
+            const from = scene.slide, to = slideFor(want), up = scene.stack, down = stackFor(want);
+            await show([[2, { label: want, cup: [0, 0, 0.04], slide: mix(from, to, 0.55), stack: mix(up, down, 0.55) }], [2, { cup: [0, 0, 0], slide: to, stack: down }]]);
+          }
         }
         here = want;
         announce(want);
@@ -1024,7 +1043,7 @@
     if (first === "about") return intro().catch(() => {});
     // came straight to a page: skip the show
     here = next = first;
-    Object.assign(scene, { away: 1, label: first, whisk: [1, 0, 0, 0, 0], full: 0, splash: "title", arrows: 1, slide: slideFor(first) });
+    Object.assign(scene, { away: 1, label: first, whisk: [1, 0, 0, 0, 0], full: 0, splash: "title", arrows: 1, slide: slideFor(first), stack: stackFor(first) });
     layout(); announce(first); rest(); bringIn(first);
   });
 })();
