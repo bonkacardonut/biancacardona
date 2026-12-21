@@ -20,6 +20,9 @@
     .graphic { margin: 0; width: min(100%, calc((100vh - 230px) * 1106 / 1829)); min-width: min(100%, 260px); }
     .graphic a { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgb(60 35 30 / .12), 0 8px 24px -10px rgb(60 35 30 / .3); }
     .graphic img { display: block; width: 100%; height: auto; }
+    /* cut-out graphics (transparent around the shape): the shadow follows the shape, not a box */
+    .graphic.cutout a { box-shadow: none; border-radius: 0; overflow: visible; }
+    .graphic.cutout img { filter: drop-shadow(0 1px 1px rgb(60 35 30 / .14)) drop-shadow(0 8px 14px rgb(60 35 30 / .2)); }
     .graphic a:focus-visible { outline: 3px solid #7d9a4b; outline-offset: 4px; }
     .graphic figcaption { display: flex; justify-content: center; white-space: nowrap; margin-top: 14px; color: #725b5b; font-size: clamp(1rem, 1.5vw, 1.3rem); }
     /* beside the bowl (wide windows): caption and poster as one snug group, right next to the bowl,
@@ -59,10 +62,10 @@
         </a>
         <figcaption>awesome2thecore • 12.21.26</figcaption>
       </figure>
-      <figure class="graphic">
-        <a href="assets/graphics/doily-sf.jpg" target="_blank" rel="noopener">
-          <img src="assets/graphics/doily-sf-800.jpg" width="800" height="787"
-               alt="A photo of an “I ♥ SF #PIER39” sign painted on white wooden boards, laid over a white paper lace doily so the lace pattern shows across the sign.">
+      <figure class="graphic cutout">
+        <a href="assets/graphics/doily-sf.webp" target="_blank" rel="noopener">
+          <img src="assets/graphics/doily-sf-800.webp" width="800" height="781"
+               alt="A round paper lace doily with an “I ♥ SF #PIER39” sign photo showing through it, cut out along the doily’s scalloped edge.">
         </a>
         <figcaption>doily+sf=&lt;3 • 12.21.26</figcaption>
       </figure>
